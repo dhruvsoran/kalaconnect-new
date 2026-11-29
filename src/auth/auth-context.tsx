@@ -19,7 +19,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 const loadCurrentUser = async () => {
     setLoading(true);
     try {
-      let token = (typeof window !== 'undefined' && localStorage.getItem('token')) || null;
 
       // Fallback: previously read from user_info cookie, but it's now httpOnly
       // Token should be stored in localStorage from login/register responses
@@ -30,17 +29,26 @@ const loadCurrentUser = async () => {
       });
       const json = await res.json();
       if (json.user) {
+        // Keep the legacy localStorage flags in sync for cookie-based sessions
+        // (Google login, email-verification link) so pages that check them
+        // (cart, header, dashboard) don't bounce a logged-in user to /login
+        try {
+          if (json.token) localStorage.setItem('token', json.token);
+          localStorage.setItem('isLoggedIn', 'true');
+          localStorage.setItem('userId', json.user.id);
+          localStorage.setItem('userRole', json.user.role || 'buyer');
+          localStorage.setItem('userEmail', json.user.email || '');
+          localStorage.setItem('userName', json.user.name || '');
+        } catch { /* storage unavailable */ }
         setCurrentUser(json.user);
       } else {
         // No valid session (logged out, expired, or invalid token) — clear everything
-        if (token) {
-          localStorage.removeItem('token');
-          localStorage.removeItem('isLoggedIn');
-          localStorage.removeItem('userRole');
-          localStorage.removeItem('userId');
-          localStorage.removeItem('userEmail');
-          localStorage.removeItem('userName');
-        }
+        localStorage.removeItem('token');
+        localStorage.removeItem('isLoggedIn');
+        localStorage.removeItem('userRole');
+        localStorage.removeItem('userId');
+        localStorage.removeItem('userEmail');
+        localStorage.removeItem('userName');
         setCurrentUser(null);
       }
     } catch {

@@ -23,7 +23,7 @@ import { revalidatePath } from "next/cache";
 import { getUserFromToken } from "@/lib/auth-server";
 import { buildProductFields } from "@/lib/product-validation";
 import { IMAGE_ROUTE_PREFIX, isDataUri } from "@/lib/product-images";
-import { canArtisanUpdateOrder, isOrderStatus } from "@/lib/order-rules";
+import { changeOrderStatus } from "@/lib/orders-server";
 import { notifyUrlUpdate, notifyUrlRemoval } from "@/lib/indexnow";
 
 type GenerateProductDescriptionActionInput = {
@@ -282,42 +282,21 @@ export async function updateOrderStatusAction(
         if (!user) {
             return { error: "Authentication required." };
         }
-        if (user.role !== 'artisan' && user.role !== 'admin') {
-            return { error: "Forbidden." };
+        // Same rules as the API: role permissions, allowed transitions, stock release
+        const result = await changeOrderStatus({
+            orderId,
+            status,
+            note,
+            actor: { id: user.userId, role: user.role, name: user.name, email: user.email },
+        });
+        if (!result.ok) {
+            return { error: result.error };
         }
-
-        if (!isOrderStatus(status)) {
-            return { error: "Invalid status." };
-        }
-        const { ObjectId } = await import('mongodb');
-        if (typeof orderId !== 'string' || !ObjectId.isValid(orderId)) {
-            return { error: "Order not found." };
-        }
-
-        // Ownership: artisans may only progress orders made up of their own items
-        if (user.role === 'artisan') {
-            const existing = await getOrderById(orderId);
-            if (!existing) {
-                return { error: "Order not found." };
-            }
-            const check = canArtisanUpdateOrder(existing, user.userId);
-            if (!check.ok) {
-                return { error: check.error };
-            }
-        }
-
-        // Identity in the audit trail is derived server-side — client-provided
-        // updatedBy/updatedByRole are ignored by design
-        const safeNote = typeof note === 'string' ? note.replace(/[<>]/g, '').slice(0, 200) : undefined;
-        const order = await updateOrderStatus(orderId, status, user.name || user.email, user.role as any, safeNote);
         revalidatePath('/dashboard/orders');
         revalidatePath('/admin');
-        revalidatePath(`/dashboard/orders/${orderId}`);
-        return { success: true, order };
+        return { success: true, order: { id: result.order._id, status: result.order.status } };
     } catch (error) {
         console.error("Error in updateOrderStatusAction:", error);
         return { error: "Failed to update order status." };
     }
 }
-
-

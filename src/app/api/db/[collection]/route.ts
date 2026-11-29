@@ -7,6 +7,7 @@ import { sanitizeInput, sanitizeMultiline, validateEmail } from '@/lib/validatio
 import { checkRateLimit } from '@/lib/rate-limit';
 import { isDataUri, lineItemsWithImageUrls, productImageUrl, withImageUrls } from '@/lib/product-images';
 import { buildProductFields } from '@/lib/product-validation';
+import { artisanView, mergeLines, releaseStock, reserveStock } from '@/lib/orders-server';
 
 const ALLOWED_COLLECTIONS = ['users', 'orders', 'products', 'carts', 'likes', 'comments', 'contactMessages', 'systemLogs'];
 const LOG_LEVELS = ['info', 'warn', 'error', 'success', 'debug'];
@@ -83,15 +84,47 @@ async function handleGetOrders(col: any, requester: any) {
   else if (requester.role === 'artisan') query = { 'items.artisanId': idOf(requester) };
   else query = { buyerId: idOf(requester) };
   const items = await col.find(query).sort({ createdAt: -1 }).limit(500).toArray();
-  return NextResponse.json({ data: mapOrders(items) });
+  let data = mapOrders(items);
+  // Artisans only see their own line items and their share of the total
+  if (requester.role === 'artisan') data = data.map((o) => artisanView(o, idOf(requester)));
+  return NextResponse.json({ data });
 }
 
 async function handleGetCarts(col: any, requester: any) {
   if (!requester) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const cart = await col.findOne({ userId: idOf(requester) });
   if (!cart) return NextResponse.json({ data: { items: [] } });
+  const items = await refreshCartItems(lineItemsWithImageUrls(cart.items));
   return NextResponse.json({
-    data: { id: cart._id?.toString?.(), ...cart, _id: undefined, items: lineItemsWithImageUrls(cart.items) },
+    data: { id: cart._id?.toString?.(), ...cart, _id: undefined, items },
+  });
+}
+
+/**
+ * Cart lines are snapshots. Re-read the live product so the buyer always sees
+ * the current name/price, and flag lines that can no longer be bought.
+ */
+async function refreshCartItems(items: any[]): Promise<any[]> {
+  const ids = items.map((i) => toObjectId(i?.id || i?.productId)).filter(Boolean) as ObjectId[];
+  if (ids.length === 0) return items.map((i) => ({ ...i, available: false, unavailableReason: 'No longer available' }));
+  const db = await getDb();
+  const products = await db
+    .collection('products')
+    .find({ _id: { $in: ids } }, { projection: { name: 1, price: 1, status: 1, stock: 1, image: 1, artisanName: 1, updatedAt: 1, createdAt: 1 } })
+    .toArray();
+  const byId = new Map(products.map((p) => [p._id.toString(), p]));
+  return items.map((item) => {
+    const id = String(item?.id || item?.productId || '');
+    const p = byId.get(id);
+    if (!p || p.status !== 'Active') return { ...item, available: false, unavailableReason: 'No longer available' };
+    if (typeof p.stock === 'number' && p.stock <= 0) return { ...item, available: false, unavailableReason: 'Sold out' };
+    return {
+      ...item,
+      name: p.name ?? item.name,
+      price: typeof p.price === 'number' ? p.price : item.price,
+      image: isDataUri(p.image) ? productImageUrl(id) : (p.image || item.image || ''),
+      available: true,
+    };
   });
 }
 
@@ -163,6 +196,9 @@ function newTrackingNumber(): string {
 
 async function handlePostOrders(col: any, requester: any, body: any) {
   if (!requester) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if ((requester.role || 'buyer') !== 'buyer') {
+    return NextResponse.json({ error: 'Switch to your buyer account to place orders.' }, { status: 403 });
+  }
   const rawItems = Array.isArray(body?.items) ? body.items : [];
   if (rawItems.length === 0) return NextResponse.json({ error: 'Order has no items' }, { status: 400 });
   if (rawItems.length > 50) return NextResponse.json({ error: 'Order exceeds maximum of 50 items' }, { status: 400 });
@@ -178,6 +214,9 @@ async function handlePostOrders(col: any, requester: any, body: any) {
     const product = await products.findOne({ _id: oid, status: 'Active' });
     if (!product || typeof product.price !== 'number' || product.price < 0) {
       return NextResponse.json({ error: 'A product in your cart is no longer available' }, { status: 400 });
+    }
+    if (product.artisanId && product.artisanId === idOf(requester)) {
+      return NextResponse.json({ error: `You can't buy your own product (${product.name}).` }, { status: 400 });
     }
     const quantity = Number.isInteger(raw?.quantity) ? Math.max(1, Math.min(99, raw.quantity)) : 1;
     const productId = oid.toString();
@@ -204,6 +243,17 @@ async function handlePostOrders(col: any, requester: any, body: any) {
     return NextResponse.json({ error: 'Please provide a complete shipping address' }, { status: 400 });
   }
 
+  // Take stock atomically; handmade pieces are often one-of-a-kind
+  const lines = mergeLines(items.map((it) => ({ productId: it.productId, quantity: it.quantity })));
+  const reserved = await reserveStock(lines);
+  if (!reserved.ok) {
+    const name = items.find((it) => it.productId === reserved.productId)?.productName || 'An item';
+    const msg = reserved.available > 0
+      ? `Only ${reserved.available} of "${name}" left. Please reduce the quantity.`
+      : `"${name}" just sold out. Please remove it from your cart.`;
+    return NextResponse.json({ error: msg }, { status: 409 });
+  }
+
   const now = new Date();
   const orderId = newOrderId();
   const doc = {
@@ -219,11 +269,18 @@ async function handlePostOrders(col: any, requester: any, body: any) {
     buyerName: requester.name || shipping.name || 'Unknown',
     buyerEmail: requester.email || '',
     status: 'Processing',
+    stockReserved: true,
     statusHistory: [{ status: 'Processing', timestamp: now, updatedBy: 'system', updatedByRole: 'system', note: 'Order placed' }],
     createdAt: now,
     updatedAt: now,
   };
-  const res = await col.insertOne(doc);
+  let res;
+  try {
+    res = await col.insertOne(doc);
+  } catch (e) {
+    await releaseStock(lines); // don't lose stock if the write fails
+    throw e;
+  }
   const id = res.insertedId?.toString?.() || null;
   logToDB('success', 'order', `New order placed: ${orderId}`,
     `Buyer: ${requester.name || requester.email}, Total: ₹${subtotal}`,
@@ -303,6 +360,7 @@ async function cartItemFromProduct(productId: unknown) {
     artisanName: product.artisanName || 'Unknown Artisan',
     description: typeof product.description === 'string' ? product.description.slice(0, 300) : '',
     category: product.category || '',
+    soldOut: typeof product.stock === 'number' && product.stock <= 0,
   };
 }
 
@@ -313,8 +371,16 @@ async function handlePostCarts(col: any, requester: any, body: any) {
 
   if (action === 'add' && body?.product) {
     // Cart lines are derived from the product record, not from the client
+    if ((requester.role || 'buyer') !== 'buyer') {
+      return NextResponse.json({ error: 'Switch to your buyer account to shop.' }, { status: 403 });
+    }
     const item = await cartItemFromProduct(body.product.id || body.product._id || body.product.productId);
     if (!item) return NextResponse.json({ error: 'Product not available' }, { status: 400 });
+    if (item.artisanId && item.artisanId === userId) {
+      return NextResponse.json({ error: "You can't buy your own product." }, { status: 400 });
+    }
+    if (item.soldOut) return NextResponse.json({ error: 'This piece is sold out.' }, { status: 409 });
+    delete (item as any).soldOut;
     const cart = await col.findOne({ userId }, { projection: { items: 1 } });
     const items: any[] = cart?.items || [];
     if (items.some((i: any) => i.id === item.id || i.name === item.name)) {
@@ -349,7 +415,8 @@ async function handlePostCarts(col: any, requester: any, body: any) {
       const item = await cartItemFromProduct(raw?.productId || raw?.id);
       if (!item) continue;
       const quantity = Number.isInteger(raw?.quantity) ? Math.max(1, Math.min(99, raw.quantity)) : 1;
-      items.push({ ...item, productId: item.id, productName: item.name, quantity });
+      const { soldOut: _soldOut, ...rest } = item;
+      items.push({ ...rest, productId: item.id, productName: item.name, quantity });
     }
     await col.updateOne({ userId }, { $set: { items } }, { upsert: true });
     return NextResponse.json({ ok: true });

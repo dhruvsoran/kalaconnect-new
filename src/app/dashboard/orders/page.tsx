@@ -9,6 +9,8 @@ import { useRouter } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUser } from '@/auth';
 import { ProductThumb } from '@/components/product-thumb';
+import { useToast } from '@/hooks/use-toast';
+import { allowedNextStatuses } from '@/lib/order-rules';
 
 type OrderItem = {
   productName: string;
@@ -27,6 +29,7 @@ type StatusHistory = {
 
 type Order = {
   id: string;
+  orderId?: string;
   buyerId: string;
   buyerName: string;
   buyerEmail: string;
@@ -53,7 +56,10 @@ export default function OrdersPage() {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const router = useRouter();
   const { user } = useUser();
+  const { toast } = useToast();
+  const [cancelling, setCancelling] = useState(false);
   const isArtisan = user?.role === 'artisan';
+  const role = user?.role;
 
   const fetchOrders = useCallback(async () => {
     const token = localStorage.getItem('token');
@@ -82,11 +88,38 @@ export default function OrdersPage() {
     }
   }, [router]);
 
+  // Re-fetch when the account switches between buyer and artisan — the API
+  // returns different orders for each role
   useEffect(() => {
+    if (!role) return;
+    setIsLoading(true);
+    setSelectedOrder(null);
     fetchOrders();
     window.addEventListener('ordersUpdated', fetchOrders);
     return () => window.removeEventListener('ordersUpdated', fetchOrders);
-  }, [fetchOrders]);
+  }, [fetchOrders, role]);
+
+  const cancelOrder = async (order: Order) => {
+    if (!window.confirm('Cancel this order?')) return;
+    setCancelling(true);
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`/api/db/orders/${order.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify({ status: 'Cancelled', note: 'Cancelled by buyer' }),
+      });
+      const json = await res.json();
+      if (!res.ok || json.error) throw new Error(json.error || 'Could not cancel the order.');
+      toast({ title: 'Order cancelled' });
+      setSelectedOrder(null);
+      fetchOrders();
+    } catch (e: any) {
+      toast({ variant: 'destructive', title: 'Cancel failed', description: e?.message });
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -103,7 +136,7 @@ export default function OrdersPage() {
   return (
     <div className="grid flex-1 auto-rows-max gap-4">
       <div className="flex items-center">
-        <h1 className="text-lg font-semibold md:text-2xl font-headline flex items-center gap-2"><ListOrdered /> My Orders</h1>
+        <h1 className="text-lg font-semibold md:text-2xl font-headline flex items-center gap-2"><ListOrdered /> {isArtisan ? 'Orders for My Products' : 'My Orders'}</h1>
       </div>
 
       {orders.length > 0 ? (
@@ -113,7 +146,7 @@ export default function OrdersPage() {
             <Card key={order.id}>
               <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
                 <div>
-                  <CardTitle className="font-headline text-base md:text-lg">Order {order.id?.slice(-8) || 'N/A'}</CardTitle>
+                  <CardTitle className="font-headline text-base md:text-lg">Order {order.orderId || order.id?.slice(-8) || 'N/A'}</CardTitle>
                   <CardDescription>
                     {order.createdAt ? new Date(order.createdAt).toLocaleDateString() : 'N/A'} · Total: ₹{order.total}
                   </CardDescription>
@@ -190,7 +223,7 @@ export default function OrdersPage() {
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={() => setSelectedOrder(null)} role="dialog" aria-modal="true" aria-label="Order Tracking">
           <div className="bg-background rounded-lg max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold font-headline">Track Order {selectedOrder.id?.slice(-8)}</h3>
+              <h3 className="text-lg font-bold font-headline">Track Order {selectedOrder.orderId || selectedOrder.id?.slice(-8)}</h3>
               <Button variant="ghost" size="icon" onClick={() => setSelectedOrder(null)} aria-label="Close"><XCircleIcon className="h-5 w-5" /></Button>
             </div>
 
@@ -257,6 +290,13 @@ export default function OrdersPage() {
                 ))}
               </div>
             </div>
+
+            {!isArtisan && allowedNextStatuses(selectedOrder.status, 'buyer').includes('Cancelled') && (
+              <Button variant="destructive" className="w-full" disabled={cancelling} onClick={() => cancelOrder(selectedOrder)}>
+                {cancelling ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+                Cancel Order
+              </Button>
+            )}
           </div>
         </div>
       )}

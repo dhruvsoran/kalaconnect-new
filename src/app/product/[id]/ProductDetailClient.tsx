@@ -16,6 +16,7 @@ interface ProductDetailClientProps {
     image: string;
     artisanId: string;
     artisanName: string;
+    stock?: number;
   };
 }
 
@@ -24,6 +25,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const { toast } = useToast();
   const { user } = useUser();
   const [isLoading, setIsLoading] = useState(false);
+  const soldOut = typeof product.stock === 'number' && product.stock <= 0;
 
   const handleAddToCart = async () => {
     if (!user) {
@@ -39,8 +41,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     if (user.role === 'artisan' || user.role === 'admin') {
       toast({
         variant: 'destructive',
-        title: 'Not Allowed',
-        description: 'Artists/Admins cannot add to cart.',
+        title: 'Buyer account needed',
+        description: 'Switch to your buyer account from the dashboard to shop.',
       });
       return;
     }
@@ -69,7 +71,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       });
       const json = await res.json();
       if (json.error) {
-        toast({ variant: 'destructive', title: 'Failed to add to cart' });
+        toast({ variant: 'destructive', title: 'Failed to add to cart', description: json.error });
         return;
       }
       window.dispatchEvent(new Event('cartUpdated'));
@@ -141,10 +143,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         size="lg"
         className="flex-1"
         onClick={handleAddToCart}
-        disabled={isLoading}
+        disabled={isLoading || soldOut}
       >
         <ShoppingCart className="mr-2 h-5 w-5" />
-        {isLoading ? 'Adding...' : 'Add to Cart'}
+        {soldOut ? 'Sold Out' : isLoading ? 'Adding...' : 'Add to Cart'}
       </Button>
       <Button
         size="lg"

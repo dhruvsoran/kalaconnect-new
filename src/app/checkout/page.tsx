@@ -15,7 +15,7 @@ import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { Info } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Product } from "@/lib/db";
+import type { Product } from "@/lib/db";
 import { Separator } from "@/components/ui/separator";
 
 const checkoutSchema = z.object({
@@ -34,12 +34,7 @@ export default function CheckoutPage() {
   const [cart, setCart] = useState<Product[]>([]);
 
   useEffect(() => {
-    const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
-    if (!isLoggedIn) {
-        router.push('/login');
-        return;
-    }
-
+    // The session lives in an httpOnly cookie; let the API decide (401 → login)
     let cancelled = false;
     async function loadCart() {
       try {
@@ -47,9 +42,14 @@ export default function CheckoutPage() {
         const res = await fetch('/api/db/carts', {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
+        if (res.status === 401) {
+          router.push('/login?returnTo=/checkout');
+          return;
+        }
         const json = await res.json();
         if (cancelled) return;
-        const items = json.data?.items || [];
+        // Skip lines the server marked as sold out / no longer listed
+        const items = (json.data?.items || []).filter((i: any) => i?.available !== false);
         if (items.length === 0) {
           toast({
             title: "Your cart is empty",

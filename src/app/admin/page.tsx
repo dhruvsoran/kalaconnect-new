@@ -1,4 +1,5 @@
 'use client';
+import { allowedNextStatuses, orderValue } from '@/lib/order-rules';
 
 import { useEffect, useState, useCallback } from 'react';
 import { useUser } from '@/auth';
@@ -252,16 +253,8 @@ export default function AdminDashboard() {
   const filteredBuyers = filteredUsers.filter(u => u.role === 'buyer');
   const filteredArtisans = filteredUsers.filter(u => u.role === 'artisan');
 
-  const totalRevenue = orders.reduce((sum, o) => {
-    const raw = o.total;
-    let num = 0;
-    if (typeof raw === 'number') {
-      num = raw;
-    } else if (typeof raw === 'string') {
-      num = parseFloat(raw.replace(/[^0-9.]+/g, '')) || 0;
-    }
-    return sum + num;
-  }, 0);
+  // Gross value of non-cancelled orders (cancelled COD orders were never paid)
+  const totalRevenue = orders.reduce((sum, o) => sum + orderValue(o), 0);
 
   const statusConfig: Record<string, { icon: any; color: string; progress: number }> = {
     Processing: { icon: Clock, color: 'bg-yellow-500', progress: 15 },
@@ -742,11 +735,15 @@ export default function AdminDashboard() {
                     <SelectValue placeholder="Update Status" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Processing">Processing</SelectItem>
-                    <SelectItem value="Confirmed">Confirmed</SelectItem>
-                    <SelectItem value="Shipped">Shipped</SelectItem>
-                    <SelectItem value="Delivered">Delivered</SelectItem>
-                    <SelectItem value="Cancelled">Cancelled</SelectItem>
+                    {['Processing', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'].map((st) => (
+                      <SelectItem
+                        key={st}
+                        value={st}
+                        disabled={st !== selectedOrder.status && !allowedNextStatuses(selectedOrder.status, 'admin').includes(st as any)}
+                      >
+                        {st}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
                 {updatingStatus && <Loader2 className="h-4 w-4 animate-spin" />}

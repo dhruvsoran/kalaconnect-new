@@ -146,7 +146,10 @@ function LoginForm() {
         title: 'Welcome back!',
         description: 'You have successfully logged in.',
       });
-      router.push(json.user?.role === 'admin' ? '/admin' : '/dashboard');
+      // Send the user back where they were (cart, checkout…) — same-site paths only
+      const returnTo = searchParams.get('returnTo');
+      const safeReturn = returnTo && returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : null;
+      router.push(json.user?.role === 'admin' ? '/admin' : (safeReturn || '/dashboard'));
     } catch (error: any) {
       toast({
         variant: 'destructive',

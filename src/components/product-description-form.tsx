@@ -1,4 +1,5 @@
 "use client";
+import { compressImage } from '@/lib/image-compress';
 
 import { useState, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -19,7 +20,7 @@ import { generateProductDescriptionAction, saveProductAction } from "@/lib/actio
 import { cn } from "@/lib/utils";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useUser } from "@/auth";
-import { compressImage } from '@/lib/image-compress';
+import { PRODUCT_CATEGORIES, normalizeCategory } from "@/lib/categories";
 
 const formSchema = z.object({
   productName: z.string().min(3, "Product name must be at least 3 characters."),
@@ -30,7 +31,8 @@ const formSchema = z.object({
   productRegion: z.string().min(2, "Region is required."),
   productImage: z.any().refine(file => file instanceof File || typeof file === 'string', "Product image is required."),
   price: z.coerce.number().min(1, "Price must be greater than 0"),
-  stock: z.coerce.number().min(0, "Stock cannot be negative."),
+  stock: z.coerce.number().int("Stock must be a whole number.").min(0, "Stock cannot be negative."),
+  category: z.enum(PRODUCT_CATEGORIES),
   status: z.enum(['Active', 'Draft', 'Archived']),
 });
 
@@ -45,6 +47,7 @@ interface ProductDescriptionFormProps {
     stock: number;
     status: string;
     image: string;
+    category?: string;
     artisanId: string;
     artisanName: string;
   } | null;
@@ -71,7 +74,9 @@ export function ProductDescriptionForm({ product }: ProductDescriptionFormProps)
       productDimensions: "",
       productRegion: "",
       price: product?.price || 0,
-      stock: product?.stock || 0,
+      // Most handmade pieces are one-of-a-kind; 0 means sold out
+      stock: typeof product?.stock === 'number' ? product.stock : 1,
+      category: normalizeCategory(product?.category),
       productImage: product?.image || undefined,
       status: (product?.status as any) || 'Active',
     },
@@ -193,8 +198,13 @@ export function ProductDescriptionForm({ product }: ProductDescriptionFormProps)
         image: imagePreview,
         artisanId: profile?.id || user?.id || '',
         artisanName: profile?.name || user?.name || 'Unknown Artisan',
-        category: data.productMaterials,
-        tags: [data.craftTechniques, data.productRegion],
+        // Category must be one of the Explore filters, otherwise buyers can't find it
+        category: data.category,
+        ...(() => {
+          const tags = [data.craftTechniques, data.productRegion, data.productMaterials].map((t) => t.trim()).filter(Boolean);
+          // When editing without re-entering details, keep the existing tags
+          return tags.length > 0 ? { tags } : {};
+        })(),
         isEditing: isEditMode,
         productId: product?.id,
         authToken: token || undefined,
@@ -278,8 +288,9 @@ export function ProductDescriptionForm({ product }: ProductDescriptionFormProps)
                 )} />
                 <FormField control={form.control} name="stock" render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Stock</FormLabel>
-                    <FormControl><Input type="number" {...field} onChange={(e) => field.onChange(parseInt(e.target.value) || 0)} /></FormControl>
+                    <FormLabel>Pieces available</FormLabel>
+                    <FormControl><Input type="number" min={0} step={1} {...field} onChange={(e) => field.onChange(parseInt(e.target.value) || 0)} /></FormControl>
+                    <p className="text-xs text-muted-foreground">Goes down automatically with each order. 0 = sold out.</p>
                     <FormMessage />
                   </FormItem>
                 )} />
@@ -295,6 +306,24 @@ export function ProductDescriptionForm({ product }: ProductDescriptionFormProps)
                 <FormItem>
                   <FormLabel>Region of Origin</FormLabel>
                   <FormControl><Input placeholder="e.g., Bihar, India" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )} />
+              <FormField control={form.control} name="category" render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Category</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a category" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {PRODUCT_CATEGORIES.map((c) => (
+                        <SelectItem key={c} value={c}>{c}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )} />

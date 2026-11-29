@@ -1,4 +1,8 @@
-'use server';
+// Server-only data access. Deliberately NOT 'use server': that directive turned
+// every export here (deleteProduct, getAllOrders, …) into a publicly callable,
+// unauthenticated server action. Call these only from server code that has
+// already checked the user (src/lib/actions.ts, server components).
+import { artisanShare } from '@/lib/order-rules';
 
 import { getDb } from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
@@ -204,7 +208,8 @@ export async function getArtisanStats(artisanId: string): Promise<{ productCount
   const productCount = await productsCol.countDocuments({ artisanId });
   const orders = await ordersCol.find({ 'items.artisanId': artisanId }).toArray();
   const orderCount = orders.length;
-  const revenue = orders.reduce((sum: number, o: any) => sum + (o.total || 0), 0);
+  // Only this artisan's own line items count, and cancelled orders don't
+  const revenue = orders.reduce((sum: number, o: any) => (o.status === 'Cancelled' ? sum : sum + artisanShare(o.items, artisanId)), 0);
   
   return { productCount, orderCount, revenue };
 }

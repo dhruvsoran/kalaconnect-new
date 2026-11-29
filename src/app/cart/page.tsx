@@ -9,7 +9,7 @@ import { FadeIn } from '@/components/motion-wrapper';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableFooter } from '@/components/ui/table';
-import { Product } from '@/lib/db';
+import type { Product } from '@/lib/db';
 import { Trash2, ShoppingCart } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -34,17 +34,16 @@ export default function CartPage() {
     const router = useRouter();
 
     useEffect(() => {
-        const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
-        if (!isLoggedIn) {
-            router.push('/login');
-            return;
-        }
-
+        // The session lives in an httpOnly cookie; let the API decide (401 → login)
         let cancelled = false;
         async function fetchCart() {
             try {
                 const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
                 const res = await fetch('/api/db/carts', { headers: token ? { Authorization: `Bearer ${token}` } : undefined });
+                if (res.status === 401) {
+                    router.push('/login?returnTo=/cart');
+                    return;
+                }
                 const json = await res.json();
                 if (cancelled) return;
                 const items = json.data?.items || [];
@@ -87,8 +86,13 @@ export default function CartPage() {
         }
     };
 
+    // Lines the server flagged as sold out / no longer listed don't count
+    const isAvailable = (item: any) => item?.available !== false;
+    const unavailableCount = cart.filter((i) => !isAvailable(i)).length;
+    const purchasable = cart.filter(isAvailable);
+
     const getSubtotal = () => {
-        return cart.reduce((total, item) => {
+        return purchasable.reduce((total, item) => {
              const price = typeof item.price === 'number' ? item.price : parseFloat(String(item.price).replace(/[^0-9.]+/g, "")) || 0;
              return total + price;
         }, 0);
@@ -118,7 +122,10 @@ export default function CartPage() {
                         <CardTitle className="text-3xl font-headline flex items-center gap-3">
                             <ShoppingCart className="h-8 w-8" /> Your Shopping Cart
                         </CardTitle>
-                        <CardDescription>Review your items and proceed to checkout.</CardDescription>
+                        <CardDescription>
+                            Review your items and proceed to checkout.
+                            {unavailableCount > 0 && ` ${unavailableCount} item${unavailableCount > 1 ? 's are' : ' is'} no longer available and won't be ordered.`}
+                        </CardDescription>
                     </CardHeader>
                     <CardContent>
                         {cart.length > 0 ? (
@@ -144,8 +151,13 @@ export default function CartPage() {
                                             <TableCell>
                                                 <ProductThumb src={item.image} alt={item.name} width={100} height={100} className="rounded-md object-cover" />
                                             </TableCell>
-                                            <TableCell className="font-medium">{item.name}</TableCell>
-                                            <TableCell>{item.price}</TableCell>
+                                            <TableCell className="font-medium">
+                                                {item.name}
+                                                {!isAvailable(item) && (
+                                                    <span className="ml-2 rounded bg-destructive/10 px-2 py-0.5 text-xs text-destructive">{(item as any).unavailableReason || 'Unavailable'}</span>
+                                                )}
+                                            </TableCell>
+                                            <TableCell className={!isAvailable(item) ? 'line-through text-muted-foreground' : ''}>₹{item.price}</TableCell>
                                             <TableCell className="text-right">
                                                 <AlertDialog>
                                                     <AlertDialogTrigger asChild>
@@ -181,9 +193,13 @@ export default function CartPage() {
                                         <TableCell className="font-bold text-lg">₹{getSubtotal().toFixed(2)}</TableCell>
                                         <TableCell className="text-right">
                                             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                                                <Button asChild size="lg">
-                                                    <Link href="/checkout">Proceed to Checkout</Link>
-                                                </Button>
+                                                {purchasable.length > 0 ? (
+                                                    <Button asChild size="lg">
+                                                        <Link href="/checkout">Proceed to Checkout</Link>
+                                                    </Button>
+                                                ) : (
+                                                    <Button size="lg" disabled>Proceed to Checkout</Button>
+                                                )}
                                             </motion.div>
                                         </TableCell>
                                     </TableRow>
@@ -196,7 +212,10 @@ export default function CartPage() {
                                         <ProductThumb src={item.image} alt={item.name} width={64} height={64} className="h-16 w-16 shrink-0 rounded-md object-cover" />
                                         <div className="min-w-0 flex-1">
                                             <p className="line-clamp-2 text-sm font-medium">{item.name}</p>
-                                            <p className="mt-1 text-sm text-muted-foreground">₹{item.price}</p>
+                                            <p className={`mt-1 text-sm text-muted-foreground ${!isAvailable(item) ? 'line-through' : ''}`}>₹{item.price}</p>
+                                            {!isAvailable(item) && (
+                                                <p className="mt-1 text-xs text-destructive">{(item as any).unavailableReason || 'Unavailable'}</p>
+                                            )}
                                         </div>
                                         <AlertDialog>
                                             <AlertDialogTrigger asChild>
@@ -227,9 +246,13 @@ export default function CartPage() {
                                     <span className="font-bold text-lg">₹{getSubtotal().toFixed(2)}</span>
                                 </div>
                                 <motion.div whileTap={{ scale: 0.98 }}>
-                                    <Button asChild size="lg" className="w-full">
-                                        <Link href="/checkout">Proceed to Checkout</Link>
-                                    </Button>
+                                    {purchasable.length > 0 ? (
+                                        <Button asChild size="lg" className="w-full">
+                                            <Link href="/checkout">Proceed to Checkout</Link>
+                                        </Button>
+                                    ) : (
+                                        <Button size="lg" className="w-full" disabled>Proceed to Checkout</Button>
+                                    )}
                                 </motion.div>
                             </div>
                             </>
