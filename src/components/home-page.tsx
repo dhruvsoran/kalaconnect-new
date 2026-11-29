@@ -66,7 +66,7 @@ export function HomePage({ stats, featured }: { stats: HomeStats; featured: Feat
 
             <h1 className="hero-rise text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-bold font-headline tracking-tight leading-[0.9]">
               <span className="block">Empowering</span>
-              <span className="block text-gradient mt-2">Indian Artisans</span>
+              <span className="block text-gradient-hero mt-2">Indian Artisans</span>
             </h1>
 
             <p className="mt-8 max-w-2xl mx-auto text-lg md:text-xl text-neutral-200 leading-relaxed">
@@ -78,7 +78,7 @@ export function HomePage({ stats, featured }: { stats: HomeStats; featured: Feat
             </p>
 
             <div className="mt-10 flex flex-col sm:flex-row justify-center items-center gap-4 hero-rise" style={{ animationDelay: '0.15s' }}>
-              <motion.div whileHover={{ scale: 1.05, boxShadow: '0 0 40px rgba(59,130,246,0.5)' }} whileTap={{ scale: 0.95 }}>
+              <motion.div whileHover={{ scale: 1.05, boxShadow: '0 0 40px rgba(245,158,11,0.45)' }} whileTap={{ scale: 0.95 }}>
                 <Button size="lg" asChild className="w-full sm:w-auto text-lg px-8 py-6 bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg">
                   <Link href="/explore">
                     Explore Artworks
@@ -87,7 +87,7 @@ export function HomePage({ stats, featured }: { stats: HomeStats; featured: Feat
                 </Button>
               </motion.div>
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button size="lg" variant="outline" asChild className="w-full sm:w-auto text-lg px-8 py-6 border-white/30 text-white hover:bg-white/10">
+                <Button size="lg" variant="outline" asChild className="w-full sm:w-auto text-lg px-8 py-6 bg-transparent border-white/40 text-white hover:bg-white/10 hover:text-white">
                   <Link href="/register?role=artisan">Start Selling</Link>
                 </Button>
               </motion.div>
@@ -101,7 +101,7 @@ export function HomePage({ stats, featured }: { stats: HomeStats; featured: Feat
                 { icon: <Globe className="h-4 w-4" />, text: 'Global Reach' },
               ].map((item, i) => (
                 <div key={i} className="flex items-center gap-2">
-                  <span className="text-primary">{item.icon}</span>
+                  <span className="text-haldi">{item.icon}</span>
                   <span>{item.text}</span>
                 </div>
               ))}

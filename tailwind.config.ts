@@ -53,6 +53,8 @@ export default {
           DEFAULT: 'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))',
         },
+        neel: 'hsl(var(--neel) / <alpha-value>)',
+        haldi: 'hsl(var(--haldi) / <alpha-value>)',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',

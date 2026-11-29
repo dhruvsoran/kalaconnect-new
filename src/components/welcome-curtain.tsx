@@ -64,9 +64,9 @@ export function WelcomeCurtain() {
       aria-hidden="false"
       onClick={skip}
     >
-      {/* Left curtain — purple → pink → saffron */}
+      {/* Left curtain — neel indigo → sindoor → haldi (brand palette) */}
       <motion.div
-        className="absolute inset-y-0 left-0 w-1/2 overflow-hidden bg-[#1b0a33]"
+        className="absolute inset-y-0 left-0 w-1/2 overflow-hidden bg-[#14100D]"
         initial={{ x: 0 }}
         animate={{ x: opening ? '-100%' : 0 }}
         transition={{ duration: CURTAIN_EXIT_MS / 1000, ease: [0.76, 0, 0.24, 1] }}
@@ -74,7 +74,7 @@ export function WelcomeCurtain() {
       >
         <div
           className="absolute inset-0"
-          style={{ background: 'linear-gradient(120deg, #4a1d96 0%, #7e22ce 30%, #db2777 68%, #f97316 100%)' }}
+          style={{ background: 'linear-gradient(120deg, #1B2150 0%, #26306B 30%, #B4411A 70%, #D4A017 100%)' }}
         />
         {/* soft sheen + curtain folds */}
         <div
@@ -89,9 +89,9 @@ export function WelcomeCurtain() {
         <div className="absolute inset-y-0 right-0 w-[3px] bg-gradient-to-b from-amber-200 via-amber-100 to-amber-300" />
       </motion.div>
 
-      {/* Right curtain — saffron → pink → purple (mirrored) */}
+      {/* Right curtain — mirrored */}
       <motion.div
-        className="absolute inset-y-0 right-0 w-1/2 overflow-hidden bg-[#1b0a33]"
+        className="absolute inset-y-0 right-0 w-1/2 overflow-hidden bg-[#14100D]"
         initial={{ x: 0 }}
         animate={{ x: opening ? '100%' : 0 }}
         transition={{ duration: CURTAIN_EXIT_MS / 1000, ease: [0.76, 0, 0.24, 1] }}
@@ -99,7 +99,7 @@ export function WelcomeCurtain() {
       >
         <div
           className="absolute inset-0"
-          style={{ background: 'linear-gradient(240deg, #4a1d96 0%, #7e22ce 30%, #db2777 68%, #f97316 100%)' }}
+          style={{ background: 'linear-gradient(240deg, #1B2150 0%, #26306B 30%, #B4411A 70%, #D4A017 100%)' }}
         />
         <div
           className="absolute inset-0 opacity-20"

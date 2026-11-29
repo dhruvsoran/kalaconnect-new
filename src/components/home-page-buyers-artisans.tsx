@@ -23,8 +23,8 @@ export function BuyersArtisans() {
           <FadeIn direction="left">
             <Card className="h-full border-2 border-primary/20">
               <CardHeader>
-                <div className="inline-flex p-3 rounded-xl bg-blue-500/10 mb-2">
-                  <Eye className="h-6 w-6 text-blue-500" />
+                <div className="inline-flex p-3 rounded-xl bg-neel/10 mb-2">
+                  <Eye className="h-6 w-6 text-neel" />
                 </div>
                 <CardTitle className="font-headline text-2xl">For Art Buyers</CardTitle>
               </CardHeader>

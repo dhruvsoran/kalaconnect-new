@@ -258,8 +258,8 @@ export default function AdminDashboard() {
 
   const statusConfig: Record<string, { icon: any; color: string; progress: number }> = {
     Processing: { icon: Clock, color: 'bg-yellow-500', progress: 15 },
-    Confirmed: { icon: CheckCircle, color: 'bg-blue-500', progress: 35 },
-    Shipped: { icon: Truck, color: 'bg-indigo-500', progress: 65 },
+    Confirmed: { icon: CheckCircle, color: 'bg-primary', progress: 35 },
+    Shipped: { icon: Truck, color: 'bg-neel', progress: 65 },
     Delivered: { icon: CheckCircle, color: 'bg-green-500', progress: 100 },
     Cancelled: { icon: XCircle, color: 'bg-red-500', progress: 0 },
   };
@@ -587,7 +587,7 @@ export default function AdminDashboard() {
                   <Badge variant="outline" className="bg-green-500/10 text-green-600">
                     {logs.filter(l => l.level === 'success').length} success
                   </Badge>
-                  <Badge variant="outline" className="bg-blue-500/10 text-blue-600">
+                  <Badge variant="outline" className="bg-neel/10 text-neel">
                     {logs.filter(l => l.level === 'info').length} info
                   </Badge>
                   <Badge variant="outline" className="bg-yellow-500/10 text-yellow-600">
