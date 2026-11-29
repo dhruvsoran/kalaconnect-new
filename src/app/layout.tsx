@@ -7,6 +7,7 @@ import { OrganizationSchema } from '@/components/seo/OrganizationSchema';
 import { WebSiteSchema } from '@/components/seo/WebSiteSchema';
 import { LocalBusinessSchema } from '@/components/seo/LocalBusinessSchema';
 import { GoogleAnalytics } from '@/components/google-analytics';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 const ptSans = PT_Sans({
   subsets: ['latin'],
@@ -100,6 +101,7 @@ export default function RootLayout({
         <WebSiteSchema />
         <LocalBusinessSchema />
         <Providers>{children}</Providers>
+        <SpeedInsights />
       </body>
     </html>
   );
