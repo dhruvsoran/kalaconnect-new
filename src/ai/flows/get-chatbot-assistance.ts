@@ -1,4 +1,6 @@
-'use server';
+// Server-only module: called through the authenticated, throttled wrappers in
+// src/lib/actions.ts. (No 'use server' here — that would expose every export
+// as a public, unauthenticated server action.)
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';

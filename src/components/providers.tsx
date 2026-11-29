@@ -22,7 +22,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
         disableTransitionOnChange
       >
         <div className="fixed inset-0 -z-50 liquid-background" />
-        <div className="fixed inset-0 -z-40 liquid-overlay backdrop-blur-[60px]" />
+        {/* No backdrop-blur here: a 60px blur over an animated full-screen layer
+            was the main cause of scroll jank and slow paints on phones */}
+        <div className="fixed inset-0 -z-40 liquid-overlay" />
         
         <div className={cn(
           "relative z-10 flex flex-col min-h-screen",

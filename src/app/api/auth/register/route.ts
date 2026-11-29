@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getDb } from '@/lib/mongodb';
 import { hashPassword } from '@/lib/password';
-import { signToken } from '@/lib/jwt';
 import { validatePassword } from '@/lib/password-validation';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { validateEmail, validateName, sanitizeInput, getClientIp } from '@/lib/validation';
@@ -15,15 +14,15 @@ async function logAuth(level: string, message: string, details: string, extra?: 
 }
 
 export async function POST(req: Request) {
-  const body = await req.json();
+  const body = await req.json().catch(() => ({}));
   const { email, password, name, role } = body;
-  if (!email || !password) return NextResponse.json({ error: 'Missing fields' }, { status: 400 });
+  if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) return NextResponse.json({ error: 'Missing fields' }, { status: 400 });
 
   if (!validateEmail(email)) {
     return NextResponse.json({ error: 'Invalid email format' }, { status: 400 });
   }
 
-  if (name && !validateName(name)) {
+  if (name !== undefined && name !== null && name !== '' && !validateName(name)) {
     return NextResponse.json({ error: 'Invalid name format' }, { status: 400 });
   }
 
@@ -104,7 +103,6 @@ export async function POST(req: Request) {
   }
 
   const user = { id: userId, email: sanitizedEmail, name: sanitizedName, role: userRole, emailVerified: false };
-  const token = signToken({ sub: userId, email: sanitizedEmail });
 
   logAuth('success', 'New user registered', `Email: ${sanitizedEmail}, Role: ${userRole}, Name: ${sanitizedName || 'N/A'}`, {
     userId, userEmail: sanitizedEmail, userRole,
@@ -113,7 +111,7 @@ export async function POST(req: Request) {
   return NextResponse.json({
     message: 'Account created. Please check your email to verify your account.',
     needsVerification: true,
-    token,
+    // No session token until the email is verified (the verification link logs the user in)
     user,
   });
 }

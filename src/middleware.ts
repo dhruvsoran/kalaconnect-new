@@ -2,63 +2,54 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 export const config = {
-  matcher: ['/login', '/register', '/api/:path*'],
+  matcher: ['/api/:path*'],
 };
 
-const allowedOrigins = [
-  'https://www.kalaconnect.me',
-  'http://localhost:3000',
-  'http://127.0.0.1:3000',
-];
+const PROD_ORIGINS = ['https://www.kalaconnect.me', 'https://kalaconnect.me'];
+const DEV_ORIGINS = ['http://localhost:3000', 'http://127.0.0.1:3000'];
 
-function isAllowedOrigin(origin: string | null): boolean {
-  if (!origin) return true;
-  return allowedOrigins.some(allowed => origin === allowed || origin.endsWith(`.${new URL(allowed).hostname}`));
+function allowedOrigins(): string[] {
+  const extra = (process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+  const site = process.env.NEXT_PUBLIC_SITE_URL ? [process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')] : [];
+  return [
+    ...PROD_ORIGINS,
+    ...site,
+    ...extra,
+    ...(process.env.NODE_ENV === 'production' ? [] : DEV_ORIGINS),
+  ];
 }
 
-// Web Crypto API — works in both edge and node runtimes
-function generateCsrfToken(): string {
-  const bytes = new Uint8Array(32);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
-}
+const STATE_CHANGING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
+/**
+ * CSRF protection for the JSON API.
+ * Auth cookies are SameSite=Lax; on top of that every state-changing request
+ * must come from our own origin. Browsers always send `Origin` on cross-origin
+ * POST/PUT/PATCH/DELETE, and `Sec-Fetch-Site` covers the rest.
+ */
 export function middleware(request: NextRequest) {
-  const response = NextResponse.next();
-  const origin = request.headers.get('origin');
-  const pathname = request.nextUrl.pathname;
+  if (STATE_CHANGING.has(request.method)) {
+    const origin = request.headers.get('origin');
+    const fetchSite = request.headers.get('sec-fetch-site');
+    const sameHost = origin ? safeHost(origin) === request.nextUrl.host : false;
 
-  // Set CSRF token cookie for login and register pages
-  if (pathname === '/login' || pathname === '/register') {
-    if (request.method === 'GET') {
-      const csrfToken = generateCsrfToken();
-      response.cookies.set('_csrf', csrfToken, {
-        httpOnly: false,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 60 * 60 * 24 * 7, // 7 days
-        path: '/',
-      });
-    }
-  }
-
-  if (request.method === 'POST' || request.method === 'PUT' || request.method === 'PATCH' || request.method === 'DELETE') {
-    if (origin && !isAllowedOrigin(origin)) {
+    if (origin && !sameHost && !allowedOrigins().includes(origin)) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
-
-    // Token equality: when the browser supplied a _csrf cookie, the request
-    // must echo the same value — blocks mismatched-token CSRF variants
-    const headerToken = request.headers.get('x-csrf-token');
-    const cookieToken = request.cookies.get('_csrf')?.value;
-    if (cookieToken && headerToken && headerToken !== cookieToken) {
-      return NextResponse.json({ error: 'Invalid CSRF token' }, { status: 403 });
+    if (!origin && fetchSite === 'cross-site') {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
   }
+  return NextResponse.next();
+}
 
-  response.headers.set('X-Content-Type-Options', 'nosniff');
-  response.headers.set('X-Frame-Options', 'DENY');
-  response.headers.set('X-XSS-Protection', '1; mode=block');
-
-  return response;
+function safeHost(origin: string): string | null {
+  try {
+    return new URL(origin).host;
+  } catch {
+    return null;
+  }
 }

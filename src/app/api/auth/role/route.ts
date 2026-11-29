@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getDb } from '@/lib/mongodb';
-import { verifyToken } from '@/lib/jwt';
+import { getRequester } from '@/lib/auth-server';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { getClientIp } from '@/lib/validation';
 
@@ -12,12 +12,9 @@ async function logAuth(level: string, message: string, details: string, extra?: 
 }
 
 export async function POST(req: Request) {
-  const auth = req.headers.get('authorization') || '';
-  const token = auth?.replace('Bearer ', '') || null;
-  if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-  const payload = verifyToken(token);
-  if (!payload?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const requester = await getRequester(req);
+  if (!requester) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const payload = { email: requester.email as string };
 
   const clientIp = getClientIp(req);
   const rateLimitResult = await checkRateLimit(`role-switch:${clientIp}:${payload.email}`);
@@ -28,7 +25,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const { role } = await req.json();
+  const { role } = await req.json().catch(() => ({}));
   if (role !== 'buyer' && role !== 'artisan') {
     return NextResponse.json({ error: 'Invalid role' }, { status: 400 });
   }

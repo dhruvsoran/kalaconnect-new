@@ -26,8 +26,8 @@ export async function GET(req: Request) {
     redirect_uri: redirectUri,
     response_type: 'code',
     scope: 'openid email profile',
-    access_type: 'offline',
-    prompt: 'consent',
+    // No refresh token is needed, so don't force the consent screen every login
+    prompt: 'select_account',
     state: state,
   });
 

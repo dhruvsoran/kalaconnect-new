@@ -8,6 +8,10 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { ProductSchema } from '@/components/seo/ProductSchema';
 import { ProductDetailClient } from './ProductDetailClient';
+import { withImageUrls } from '@/lib/product-images';
+
+const SITE_URL = 'https://www.kalaconnect.me';
+const absolute = (src: string) => (src && src.startsWith('/') ? `${SITE_URL}${src}` : src);
 
 interface ProductDoc {
   _id: ObjectId;
@@ -26,11 +30,15 @@ interface ProductDoc {
 
 async function getProduct(id: string) {
   try {
+    if (!ObjectId.isValid(id)) return null;
     const db = await getDb();
     const product = await db.collection<ProductDoc>('products').findOne(
       { _id: new ObjectId(id), status: 'Active' }
     );
-    return product ? { ...product, _id: product._id.toString() } : null;
+    if (!product) return null;
+    const pid = product._id.toString();
+    // Image bytes are served by /api/images/products/:id, not inlined as base64
+    return withImageUrls({ ...product, _id: pid }, pid);
   } catch {
     return null;
   }
@@ -42,11 +50,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!product) return { title: 'Product Not Found' };
   return {
     title: `${product.name} — Handcrafted by ${product.artisanName}`,
-    description: product.description,
+    description: (product.description || '').slice(0, 160),
     openGraph: {
       title: product.name,
-      description: product.description,
-      images: [{ url: product.image, width: 800, height: 800 }],
+      description: (product.description || '').slice(0, 200),
+      images: product.image ? [{ url: absolute(product.image), width: 800, height: 800 }] : undefined,
     },
     alternates: {
       canonical: `https://www.kalaconnect.me/product/${id}`,
@@ -79,7 +87,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       <ProductSchema
         name={product.name}
         description={product.description}
-        image={product.image}
+        image={absolute(product.image)}
         price={product.price}
         brand={product.artisanName}
         sku={product._id}
@@ -120,12 +128,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           </div>
 
           <div className="text-3xl font-bold text-primary">
-            ₹{product.price.toLocaleString('en-IN')}
+            ₹{(Number(product.price) || 0).toLocaleString('en-IN')}
           </div>
 
           <div>
             <h2 className="text-lg font-semibold mb-2">About This Artwork</h2>
-            <p className="text-muted-foreground leading-relaxed">{product.description}</p>
+            <p className="text-muted-foreground leading-relaxed whitespace-pre-line">{product.description}</p>
           </div>
 
           {product.tags && product.tags.length > 0 && (

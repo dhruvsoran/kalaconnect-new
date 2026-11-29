@@ -19,6 +19,7 @@ import { generateProductDescriptionAction, saveProductAction } from "@/lib/actio
 import { cn } from "@/lib/utils";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useUser } from "@/auth";
+import { compressImage } from '@/lib/image-compress';
 
 const formSchema = z.object({
   productName: z.string().min(3, "Product name must be at least 3 characters."),
@@ -83,15 +84,17 @@ export function ProductDescriptionForm({ product }: ProductDescriptionFormProps)
     }
   }, [product]);
 
-  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (file) {
+    if (!file) return;
+    try {
+      // Downscale + re-encode in the browser: a multi-MB phone photo becomes
+      // ~100–300 KB, which keeps the catalogue fast on mobile data
+      const dataUrl = await compressImage(file, { maxSize: 1200, quality: 0.82 });
       form.setValue("productImage", file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+      setImagePreview(dataUrl);
+    } catch (e: any) {
+      toast({ variant: "destructive", title: "Image Error", description: e?.message || "Could not read that image." });
     }
   };
 
@@ -207,11 +210,11 @@ export function ProductDescriptionForm({ product }: ProductDescriptionFormProps)
       });
 
       router.push('/dashboard/products');
-    } catch (error) {
+    } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Save Failed",
-        description: "An unexpected error occurred while saving.",
+        description: error?.message || "An unexpected error occurred while saving.",
       });
     } finally {
       setIsSaving(false);

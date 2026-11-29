@@ -23,12 +23,12 @@ export async function POST(req: Request) {
     );
   }
 
-  const { token, password } = await req.json();
+  const { token, password } = await req.json().catch(() => ({}));
   if (!token || typeof token !== 'string') {
     return NextResponse.json({ error: 'Invalid reset link' }, { status: 400 });
   }
 
-  if (!password) {
+  if (typeof password !== 'string' || !password) {
     return NextResponse.json({ error: 'New password is required' }, { status: 400 });
   }
 
@@ -51,7 +51,8 @@ export async function POST(req: Request) {
   const db = await getDb();
   const res = await db.collection('users').updateOne(
     { email: result.email },
-    { $set: { password: hash, emailVerified: true, updatedAt: new Date() } }
+    // tokenVersion bump signs out every existing session (e.g. an attacker's)
+    { $set: { password: hash, emailVerified: true, updatedAt: new Date() }, $inc: { tokenVersion: 1 } }
   );
 
   if (res.matchedCount === 0) {

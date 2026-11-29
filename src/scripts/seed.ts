@@ -7,6 +7,10 @@ dotenv.config({ path: '.env' });
 const uri = process.env.MONGODB_URI!;
 const dbName = process.env.MONGODB_DB_NAME || 'kalaconnect';
 
+// Never hard-code seed passwords — this repo is public. Set SEED_PASSWORD in
+// .env, otherwise a random one is generated and printed once.
+const SEED_PASSWORD = process.env.SEED_PASSWORD || `Kc-${randomBytes(9).toString('base64url')}1!`;
+
 function hashPassword(password: string) {
   const salt = randomBytes(16).toString('hex');
   const derivedKey = scryptSync(password, salt, 64).toString('hex');
@@ -26,7 +30,7 @@ const artisans = [
     story: 'A fifth-generation Madhubani artist, Priya learned this ancient art form from her grandmother. Her work has been exhibited at craft fairs across India and she is committed to preserving the traditional motifs of Mithila painting.',
     heritage: 'Madhubani painting tradition, passed down through women in her family since the 1960s',
     role: 'artisan' as const,
-    password: 'Artisan@123',
+    password: SEED_PASSWORD,
     products: [
       { name: 'Madhubani Fish Motif Painting', description: 'A traditional Madhubani painting depicting fish motifs symbolizing fertility and prosperity. Hand-painted on handmade paper using natural dyes and pigments. The intricate geometric patterns and bold outlines are characteristic of the Mithila style.', price: 3500, category: 'Paintings', tags: ['Madhubani', 'Bihar', 'Fish Motif', 'Natural Dyes'], imgSeed: 'madhubani-fish' },
       { name: 'Madhubani Wedding Scene', description: 'Elaborate Madhubani painting depicting a traditional Bihar wedding ceremony. Filled with detailed figures of musicians, dancers, and wedding rituals, this piece uses natural colors derived from turmeric, indigo, and vermilion.', price: 8500, category: 'Paintings', tags: ['Madhubani', 'Wedding', 'Bihar', 'Ceremonial'], imgSeed: 'madhubani-wedding' },
@@ -41,7 +45,7 @@ const artisans = [
     story: 'Rajesh comes from a family of Tanjore painting artisans with over 80 years of tradition. He specializes in using gold foil and semi-precious stones to create divine depictions of Hindu deities.',
     heritage: 'Tanjore painting tradition from Tamil Nadu, known for gold leaf embellishments and vibrant colors',
     role: 'artisan' as const,
-    password: 'Artisan@123',
+    password: SEED_PASSWORD,
     products: [
       { name: 'Tanjore Lord Krishna', description: 'Exquisite Tanjore painting of Lord Krishna adorned with gold foil and embellished with semi-precious stones. The rich colors and three-dimensional effect achieved through gold work make this a stunning piece of devotional art.', price: 12000, category: 'Paintings', tags: ['Tanjore', 'Krishna', 'Gold Foil', 'Tamil Nadu'], imgSeed: 'tanjore-krishna' },
       { name: 'Tanjore Lakshmi Devi', description: 'Traditional Tanjore painting of Goddess Lakshmi standing on a lotus. Heavy gold foil work, intricate jewelry details, and a vibrant red background make this a classic representation of the goddess of prosperity.', price: 15000, category: 'Paintings', tags: ['Tanjore', 'Lakshmi', 'Gold Foil', 'Goddess'], imgSeed: 'tanjore-lakshmi' },
@@ -56,7 +60,7 @@ const artisans = [
     story: 'Ananya belongs to the Warli tribal community and has been painting since the age of seven. She works with her village cooperative to bring authentic Warli art to a global audience.',
     heritage: 'Warli tribal art from Maharashtra, using white pigment on mud walls',
     role: 'artisan' as const,
-    password: 'Artisan@123',
+    password: SEED_PASSWORD,
     products: [
       { name: 'Warli Harvest Festival', description: 'A vibrant Warli painting depicting a harvest festival scene with village figures dancing in a circle. Created using the traditional white pigment on a mud-brown background, this artwork captures the joy of rural Maharashtra.', price: 2800, category: 'Paintings', tags: ['Warli', 'Maharashtra', 'Tribal', 'Harvest'], imgSeed: 'warli-harvest' },
       { name: 'Warli Daily Life Panorama', description: 'Large Warli painting illustrating daily village life — cooking, farming, fishing, and celebrations. The simple yet expressive stick figures create a rhythmic composition that tells stories of tribal traditions.', price: 6500, category: 'Paintings', tags: ['Warli', 'Daily Life', 'Tribal', 'Panorama'], imgSeed: 'warli-daily' },
@@ -71,7 +75,7 @@ const artisans = [
     story: 'Vikram is a master potter from Jaipur specializing in traditional Blue Pottery. Despite the name, this craft involves no clay — it is made from quartz and fullers earth, a technique unique to Rajasthan.',
     heritage: 'Jaipur Blue Pottery tradition, a skill passed down through generations of Rajasthani artisans',
     role: 'artisan' as const,
-    password: 'Artisan@123',
+    password: SEED_PASSWORD,
     products: [
       { name: 'Blue Pottery Decorative Vase', description: 'Handcrafted Blue Pottery vase from Jaipur featuring intricate floral patterns in cobalt blue on a white background. Made using the traditional quartz-based dough and fired at low temperatures for a unique finish.', price: 1800, category: 'Pottery', tags: ['Blue Pottery', 'Jaipur', 'Rajasthan', 'Vase'], imgSeed: 'blue-pottery-vase' },
       { name: 'Blue Pottery Dinner Set (6 pcs)', description: 'Elegant 6-piece dinner set in Jaipur Blue Pottery with hand-painted floral and geometric motifs. Each piece is carefully crafted using the traditional technique of mixing quartz and fullers earth.', price: 4500, category: 'Pottery', tags: ['Blue Pottery', 'Dinner Set', 'Jaipur', 'Hand-painted'], imgSeed: 'blue-pottery-dinner' },
@@ -86,7 +90,7 @@ const artisans = [
     story: 'Lakshmi is a skilled Kalamkari artist who learned the craft from her mother. She is known for her meticulous hand-drawn designs using natural dyes extracted from plants and minerals.',
     heritage: 'Kalamkari art form from Andhra Pradesh, using natural dyes and hand-drawn block printing',
     role: 'artisan' as const,
-    password: 'Artisan@123',
+    password: SEED_PASSWORD,
     products: [
       { name: 'Kalamkari Surya Motif Wall Hanging', description: 'A striking Kalamkari wall hanging featuring the Sun god Surya surrounded by mythological figures. Hand-drawn using a bamboo pen with natural black and red dyes on hand-woven cotton fabric.', price: 3800, category: 'Textiles', tags: ['Kalamkari', 'Andhra', 'Wall Hanging', 'Natural Dyes'], imgSeed: 'kalamkari-surya' },
       { name: 'Kalamkari Floral Bedspread', description: 'Double bedspread hand-printed with intricate floral Kalamkari patterns. The natural vegetable dyes in earthy tones create a timeless appeal. Each piece takes over two weeks to complete.', price: 5500, category: 'Textiles', tags: ['Kalamkari', 'Bedspread', 'Floral', 'Natural Dyes'], imgSeed: 'kalamkari-bedspread' },
@@ -101,7 +105,7 @@ const artisans = [
     story: 'Arjun is a master woodcarver from Kerala specializing in traditional temple-style sculptures. He has been carving since childhood and his workshop produces both traditional deities and contemporary art pieces.',
     heritage: 'Kerala wood carving tradition, using rosewood and teak for temple and home sculptures',
     role: 'artisan' as const,
-    password: 'Artisan@123',
+    password: SEED_PASSWORD,
     products: [
       { name: 'Rosewood Dancing Nataraja', description: 'Intricately carved rosewood sculpture of Nataraja, the cosmic dancer. Every detail of Lord Shiva\'s dancing pose is rendered with precision, from the flowing hair to the damaru drum. Perfect for home altars or decor.', price: 9500, category: 'Sculptures', tags: ['Wood Carving', 'Nataraja', 'Rosewood', 'Kerala'], imgSeed: 'wood-nataraja' },
       { name: 'Teak Wood Elephant Trio', description: 'Hand-carved teak wood sculpture of three elephants in a procession — a symbol of royalty and prosperity in Kerala. Each elephant is carved from a single block of teak with mahout figures on top.', price: 7800, category: 'Sculptures', tags: ['Wood Carving', 'Elephant', 'Teak', 'Kerala'], imgSeed: 'wood-elephants' },
@@ -116,7 +120,7 @@ const artisans = [
     story: 'Meera is a master weaver and embroidery artist from the Kutch region. She leads a women\'s self-help group that produces authentic Rabari and Kutchi embroidery, providing livelihoods to over 30 women in her village.',
     heritage: 'Kutchi embroidery and weaving from Gujarat, featuring mirror work and vibrant geometric patterns',
     role: 'artisan' as const,
-    password: 'Artisan@123',
+    password: SEED_PASSWORD,
     products: [
       { name: 'Kutchi Embroidered Throw', description: 'A vibrant throw blanket featuring traditional Kutchi embroidery with mirror work and geometric patterns. Hand-embroidered by skilled artisans from the Rabari community, each piece takes weeks to complete.', price: 4800, category: 'Textiles', tags: ['Kutchi', 'Embroidery', 'Gujarat', 'Mirror Work'], imgSeed: 'kutchi-throw' },
       { name: 'Bandhani Silk Dupatta', description: 'A delicate Bandhani (tie-dye) dupatta in pure silk with traditional dots and paisley patterns. The intricate resist-dyeing technique creates thousands of tiny tie-dots that form beautiful symmetrical designs.', price: 3500, category: 'Textiles', tags: ['Bandhani', 'Silk', 'Dupatta', 'Gujarat'], imgSeed: 'bandhani-dupatta' },
@@ -131,7 +135,7 @@ const artisans = [
     story: 'Devendra is a seventh-generation pashmina weaver from the Kashmir valley. His family has been producing some of the finest pashmina shawls for over 150 years, using traditional handlooms in their village workshop.',
     heritage: 'Kashmiri pashmina weaving tradition, known for fine cashmere shawls and intricate sozni embroidery',
     role: 'artisan' as const,
-    password: 'Artisan@123',
+    password: SEED_PASSWORD,
     products: [
       { name: 'Pure Pashmina Shawl - Wine Red', description: 'Luxurious handwoven pashmina shawl in deep wine red, crafted from the finest cashmere wool sourced from Changthangi goats. The shawl features traditional Kashmiri sozni embroidery on the borders with delicate floral motifs.', price: 15000, category: 'Textiles', tags: ['Pashmina', 'Kashmir', 'Cashmere', 'Shawl'], imgSeed: 'pashmina-red' },
       { name: 'Kani Silk Scarf', description: 'Handwoven Kani silk scarf with traditional paisley patterns. The Kani weaving technique, unique to Kashmir, involves using small wooden sticks to create intricate patterns in the fabric.', price: 3500, category: 'Textiles', tags: ['Kani', 'Silk', 'Scarf', 'Kashmir'], imgSeed: 'kani-scarf' },
@@ -142,9 +146,9 @@ const artisans = [
 ];
 
 const buyers = [
-  { name: 'Amit Verma', email: 'amit.verma@example.com', role: 'buyer' as const, password: 'Buyer@123' },
-  { name: 'Sneha Patel', email: 'sneha.patel@example.com', role: 'buyer' as const, password: 'Buyer@123' },
-  { name: 'Rahul Deshmukh', email: 'rahul.deshmukh@example.com', role: 'buyer' as const, password: 'Buyer@123' },
+  { name: 'Amit Verma', email: 'amit.verma@example.com', role: 'buyer' as const, password: SEED_PASSWORD },
+  { name: 'Sneha Patel', email: 'sneha.patel@example.com', role: 'buyer' as const, password: SEED_PASSWORD },
+  { name: 'Rahul Deshmukh', email: 'rahul.deshmukh@example.com', role: 'buyer' as const, password: SEED_PASSWORD },
 ];
 
 interface Artisan {
@@ -358,9 +362,9 @@ async function seed() {
   console.log(`Orders: 12`);
   console.log(`Contact messages: ${contactMessages.length}`);
   console.log('\nLogin credentials:');
-  console.log('Artisans: artisan-email / Artisan@123');
-  console.log('Buyers: buyer-email / Buyer@123');
+  console.log('Artisans/Buyers: log in with their seeded email and the seed password');
   console.log('(Note: users are created with emailVerified=true)');
+  if (!process.env.SEED_PASSWORD) console.log(`Seed account password (save it now): ${SEED_PASSWORD}`);
 
   await client.close();
   process.exit(0);

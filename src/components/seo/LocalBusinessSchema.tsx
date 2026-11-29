@@ -9,7 +9,7 @@ export function LocalBusinessSchema() {
     description: 'AI-powered digital marketplace connecting Indian artisans directly with art lovers worldwide. Discover authentic handcrafted paintings, sculptures, and traditional crafts.',
     url: 'https://www.kalaconnect.me',
     logo: 'https://www.kalaconnect.me/logo.png',
-    image: 'https://www.kalaconnect.me/og-image.svg',
+    image: 'https://www.kalaconnect.me/opengraph-image',
     email: 'support@kalaconnect.me',
     telephone: '+91-7818093944',
     address: {

@@ -48,7 +48,6 @@ function LoginForm() {
   const [needsVerification, setNeedsVerification] = useState(false);
   const [verifyEmail, setVerifyEmail] = useState('');
   const [isResending, setIsResending] = useState(false);
-  const [csrfToken, setCsrfToken] = useState<string>('');
 
   useEffect(() => {
     const prefillEmail = searchParams.get('email');
@@ -72,16 +71,6 @@ function LoginForm() {
       });
     }
   }, [searchParams, toast]);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    // Read CSRF token from cookie (set by middleware on page load)
-    const csrfCookie = document.cookie.split(';').find(c => c.trim().startsWith('_csrf='));
-    if (csrfCookie) {
-      setCsrfToken(csrfCookie.split('=')[1].trim());
-    }
-  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -127,7 +116,6 @@ function LoginForm() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-csrf-token': csrfToken,
         },
         body: JSON.stringify({ email, password }),
       });
