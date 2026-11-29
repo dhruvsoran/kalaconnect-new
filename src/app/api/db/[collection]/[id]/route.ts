@@ -5,7 +5,7 @@ import { getRequester } from '@/lib/auth-server';
 import { sanitizeInput, sanitizeMultiline } from '@/lib/validation';
 import { buildProductFields } from '@/lib/product-validation';
 import { isDataUri, lineItemsWithImageUrls, parseDataUri, withImageUrls } from '@/lib/product-images';
-import { ORDER_STATUSES, canArtisanUpdateOrder } from '@/lib/order-rules';
+import { artisanView, changeOrderStatus } from '@/lib/orders-server';
 
 const ALLOWED_COLLECTIONS = ['users', 'orders', 'products', 'carts', 'likes', 'comments', 'contactMessages', 'systemLogs'];
 const MAX_AVATAR_BYTES = 300 * 1024;
@@ -91,7 +91,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ collecti
         return forbidden();
       }
     }
-    return NextResponse.json({ data: { id: item._id.toString(), ...item, _id: undefined, items: lineItemsWithImageUrls(item.items) } });
+    const data = { id: item._id.toString(), ...item, _id: undefined, items: lineItemsWithImageUrls(item.items) };
+    const isBuyer = item.buyerId === idOf(requester);
+    return NextResponse.json({ data: requester.role === 'artisan' && !isBuyer ? artisanView(data, idOf(requester)) : data });
   }
 
   if ((collection === 'contactMessages' || collection === 'systemLogs') && requester.role !== 'admin') {
@@ -161,15 +163,19 @@ export async function PUT(req: Request, { params }: { params: Promise<{ collecti
 
   if (collection === 'orders') {
     if (requester.role !== 'admin') return forbidden();
-    const update: Record<string, any> = {};
     if (body.status !== undefined) {
-      if (!ORDER_STATUSES.includes(body.status)) return NextResponse.json({ error: 'Invalid status' }, { status: 400 });
-      update.status = body.status;
+      const result = await changeOrderStatus({
+        orderId: oid.toString(), status: body.status, note: body.note,
+        actor: { id: idOf(requester), role: requester.role, name: requester.name, email: requester.email },
+      });
+      if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.code });
     }
+    const update: Record<string, any> = {};
     if (body.trackingNumber !== undefined) update.trackingNumber = str(body.trackingNumber, 50);
     if (body.note !== undefined) update.note = str(body.note, 500);
-    if (Object.keys(update).length === 0) return NextResponse.json({ error: 'No valid fields to update' }, { status: 400 });
-    await col.updateOne({ _id: oid }, { $set: { ...update, updatedAt: new Date() } });
+    if (Object.keys(update).length > 0) {
+      await col.updateOne({ _id: oid }, { $set: { ...update, updatedAt: new Date() } });
+    }
     return NextResponse.json({ ok: true });
   }
 
@@ -193,41 +199,13 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ collec
   const col = db.collection(collection);
 
   if (collection === 'orders') {
-    const item = await col.findOne({ _id: oid });
-    if (!item) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-
-    if (requester.role !== 'admin' && requester.role !== 'artisan') return forbidden();
-    if (requester.role === 'artisan') {
-      const check = canArtisanUpdateOrder(item, idOf(requester));
-      if (!check.ok) return NextResponse.json({ error: check.error }, { status: 403 });
-    }
-
-    const status = body.status ?? item.status;
-    if (!ORDER_STATUSES.includes(status)) return NextResponse.json({ error: 'Invalid status' }, { status: 400 });
-
-    const now = new Date();
-    await col.updateOne(
-      { _id: oid },
-      {
-        $set: { status, updatedAt: now },
-        $push: { statusHistory: { status, timestamp: now, updatedBy: idOf(requester), updatedByRole: requester.role, note: typeof body.note === 'string' ? sanitizeInput(body.note, 200) : '' } } as any,
-      }
-    );
-
-    try {
-      await db.collection('systemLogs').insertOne({
-        level: status === 'Cancelled' ? 'warn' : 'info',
-        category: 'order',
-        message: `Order status updated to ${status}`,
-        details: `Order ID: ${item.orderId || id}, Updated by: ${requester.name || requester.email} (${requester.role})`,
-        userId: idOf(requester),
-        userEmail: requester.email,
-        userRole: requester.role,
-        createdAt: new Date(),
-      });
-    } catch { /* silent */ }
-
-    return NextResponse.json({ ok: true });
+    // Buyers may cancel their own order before it ships; artisans/admins progress it
+    const result = await changeOrderStatus({
+      orderId: oid.toString(), status: body.status, note: body.note,
+      actor: { id: idOf(requester), role: requester.role || 'buyer', name: requester.name, email: requester.email },
+    });
+    if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.code });
+    return NextResponse.json({ ok: true, status: result.order.status });
   }
 
   if (collection === 'products') {

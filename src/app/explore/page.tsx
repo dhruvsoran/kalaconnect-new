@@ -24,7 +24,7 @@ async function getProducts() {
     // instead of being inlined into the HTML/RSC payload as base64
     const items = await col
       .find({ status: 'Active' })
-      .project({ name: 1, description: 1, price: 1, image: 1, artisanName: 1, status: 1, category: 1, tags: 1, createdAt: 1, updatedAt: 1 })
+      .project({ name: 1, description: 1, price: 1, image: 1, artisanName: 1, artisanId: 1, status: 1, stock: 1, category: 1, tags: 1, createdAt: 1, updatedAt: 1 })
       .sort({ createdAt: -1 })
       .limit(200)
       .toArray();
@@ -41,6 +41,8 @@ async function getProducts() {
         status: p.status,
         category: p.category,
         tags: p.tags,
+        artisanId: p.artisanId,
+        stock: typeof p.stock === 'number' ? p.stock : null,
       };
     });
   } catch {

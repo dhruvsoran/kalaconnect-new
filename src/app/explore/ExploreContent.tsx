@@ -1,4 +1,5 @@
 'use client';
+import { PRODUCT_CATEGORIES, normalizeCategory } from '@/lib/categories';
 
 import Link from 'next/link';
 import Image from 'next/image';
@@ -43,9 +44,12 @@ type Product = {
   status: string;
   category?: string;
   tags?: string[];
+  artisanId?: string;
+  stock?: number | null;
 };
 
-const categories = ['All', 'Paintings', 'Sculptures', 'Textiles', 'Pottery', 'Jewelry', 'Other'];
+const categories = ['All', ...PRODUCT_CATEGORIES];
+const isSoldOut = (p: Product) => typeof p.stock === 'number' && p.stock <= 0;
 
 export default function ExploreContent({ initialProducts = [] }: { initialProducts?: Product[] }) {
   const [products, setProducts] = useState<Product[]>(initialProducts);
@@ -64,7 +68,7 @@ export default function ExploreContent({ initialProducts = [] }: { initialProduc
     if (initialProducts.length > 0) return;
     async function fetchProducts() {
       try {
-        const res = await fetch('/api/db/products?select=name,description,price,image,artisanName,status,category,tags');
+        const res = await fetch('/api/db/products?select=name,description,price,image,artisanName,artisanId,status,stock,category,tags');
         if (!res.ok) throw new Error('Failed to load products');
         const json = await res.json();
         setProducts(json.data || []);
@@ -85,8 +89,8 @@ export default function ExploreContent({ initialProducts = [] }: { initialProduc
       product.artisanName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (product.tags && product.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase())));
     
-    const matchesCategory = selectedCategory === 'All' ||
-      (product.category && product.category.toLowerCase() === selectedCategory.toLowerCase());
+    // Legacy products with free-text categories fall under "Other"
+    const matchesCategory = selectedCategory === 'All' || normalizeCategory(product.category) === selectedCategory;
     
     return matchesSearch && matchesCategory;
   }), [products, searchQuery, selectedCategory]);
@@ -348,7 +352,7 @@ const ProductCard = memo(function ProductCard({ product }: { product: Product })
   const handleAddToCart = async () => {
     handleAuthAction(async () => {
       if (user?.role === 'artisan' || user?.role === 'admin') {
-        toast({ variant: 'destructive', title: 'Not allowed', description: 'Artists/Admins cannot add to cart.' });
+        toast({ variant: 'destructive', title: 'Buyer account needed', description: 'Switch to your buyer account from the dashboard to shop.' });
         return;
       }
       try {
@@ -360,7 +364,7 @@ const ProductCard = memo(function ProductCard({ product }: { product: Product })
         });
         const json = await res.json();
         if (json.error) {
-          toast({ variant: 'destructive', title: 'Failed to add to cart' });
+          toast({ variant: 'destructive', title: 'Failed to add to cart', description: json.error });
           return;
         }
         window.dispatchEvent(new Event('cartUpdated'));
@@ -488,8 +492,8 @@ const ProductCard = memo(function ProductCard({ product }: { product: Product })
         </CardContent>
         <div className="p-4 pt-0">
           <motion.div whileTap={{ scale: 0.95 }} className="w-full">
-            <Button className="w-full" size="sm" onClick={handleAddToCart}>
-              <ShoppingCart className="mr-2 h-4 w-4" /> Add to Cart
+            <Button className="w-full" size="sm" onClick={handleAddToCart} disabled={isSoldOut(product)}>
+              <ShoppingCart className="mr-2 h-4 w-4" /> {isSoldOut(product) ? 'Sold Out' : 'Add to Cart'}
             </Button>
           </motion.div>
         </div>

@@ -10,6 +10,13 @@ import { useUser } from '@/auth';
 import { useToast } from '@/hooks/use-toast';
 import { BrandLoading } from '@/components/brand-loading';
 
+const SELLER_ONLY = ['/dashboard/products', '/dashboard/analytics', '/dashboard/chatbot', '/dashboard/marketing'];
+
+function canAccessDashboardPath(pathname: string, role?: string) {
+  const sellerOnly = SELLER_ONLY.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  return !sellerOnly || role === 'artisan' || role === 'admin';
+}
+
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -24,11 +31,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
   }, [user, loading, router]);
 
+  // Role guard: seller-only pages must not stay open after switching to buyer
+  // (or be opened directly by a buyer). Send them to their own overview.
+  const blocked = !!user && !canAccessDashboardPath(pathname, user.role);
+  useEffect(() => {
+    if (blocked) router.replace('/dashboard');
+  }, [blocked, router]);
+
   if (loading) {
     return <BrandLoading fullScreen />;
   }
 
   if (!user) return null;
+  if (blocked) return <BrandLoading fullScreen />;
 
   const isArtisan = user.role === 'artisan';
   const isAdmin = user.role === 'admin';
@@ -75,6 +90,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       const json = await res.json();
       if (json.error) throw new Error(json.error);
       localStorage.setItem('userRole', json.role);
+      if (!canAccessDashboardPath(pathname, json.role)) router.replace('/dashboard');
       window.dispatchEvent(new Event('auth-change'));
       toast({
         title: 'Account switched',

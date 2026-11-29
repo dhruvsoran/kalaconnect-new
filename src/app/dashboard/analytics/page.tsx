@@ -33,21 +33,24 @@ function getLastSixMonths(): { key: string; label: string }[] {
   return months
 }
 
-function computeAnalytics(orders: Order[]) {
-  const totalRevenue = orders.reduce((sum, o) => sum + (o.total || 0), 0)
+function computeAnalytics(allOrders: Order[]) {
+  // Cancelled orders never turned into money (COD) — leave them out of every figure.
+  // The API already trims artisan orders to their own items and share.
+  const orders = allOrders.filter((o: any) => o.status !== "Cancelled")
+  const totalRevenue = orders.reduce((sum, o) => sum + (Number(o.total) || 0), 0)
 
   const productSales: Record<string, { name: string; quantity: number; revenue: number }> = {}
   for (const order of orders) {
     for (const item of order.items || []) {
       const existing = productSales[item.productName]
       if (existing) {
-        existing.quantity += item.quantity
-        existing.revenue += item.price * item.quantity
+        existing.quantity += Number(item.quantity) || 1
+        existing.revenue += (Number(item.price) || 0) * (Number(item.quantity) || 1)
       } else {
         productSales[item.productName] = {
           name: item.productName,
-          quantity: item.quantity,
-          revenue: item.price * item.quantity,
+          quantity: Number(item.quantity) || 1,
+          revenue: (Number(item.price) || 0) * (Number(item.quantity) || 1),
         }
       }
     }
@@ -63,7 +66,7 @@ function computeAnalytics(orders: Order[]) {
     const d = new Date(order.createdAt)
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`
     if (key in revenueByMonth) {
-      revenueByMonth[key] += order.total || 0
+      revenueByMonth[key] += Number(order.total) || 0
     }
   }
 
@@ -95,15 +98,15 @@ export default function AnalyticsPage() {
 
   const fetchOrders = useCallback(async () => {
     const token = localStorage.getItem("token")
-    if (!token) {
-      router.push("/login")
-      return
-    }
 
     try {
       const res = await fetch("/api/db/orders", {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       })
+      if (res.status === 401) {
+        router.push("/login")
+        return
+      }
       const json = await res.json()
       setOrders(json.data || [])
     } catch (e) {

@@ -25,6 +25,7 @@ interface ProductDoc {
   artisanId: string;
   artisanName: string;
   status: string;
+  stock?: number;
   createdAt: Date;
 }
 
@@ -89,6 +90,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         description={product.description}
         image={absolute(product.image)}
         price={product.price}
+        availability={typeof product.stock === 'number' && product.stock <= 0 ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock'}
         brand={product.artisanName}
         sku={product._id}
       />
@@ -130,6 +132,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           <div className="text-3xl font-bold text-primary">
             ₹{(Number(product.price) || 0).toLocaleString('en-IN')}
           </div>
+          {typeof product.stock === 'number' && (
+            <p className={product.stock > 0 ? 'text-sm text-muted-foreground' : 'text-sm font-medium text-destructive'}>
+              {product.stock <= 0 ? 'Sold out' : product.stock === 1 ? 'One-of-a-kind — only 1 available' : `${product.stock} available`}
+            </p>
+          )}
 
           <div>
             <h2 className="text-lg font-semibold mb-2">About This Artwork</h2>

@@ -1,4 +1,5 @@
 'use client';
+import { allowedNextStatuses, artisanShare, orderValue } from '@/lib/order-rules';
 
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -132,13 +133,8 @@ function ArtisanDashboard({ userId }: { userId: string }) {
       setStats({
         productCount: allProducts.length,
         orderCount: allOrders.length,
-        revenue: allOrders.reduce((sum: number, o: any) => {
-          const raw = o.total;
-          let num = 0;
-          if (typeof raw === 'number') num = raw;
-          else if (typeof raw === 'string') num = parseFloat(raw.replace(/[^0-9.]+/g, '')) || 0;
-          return sum + num;
-        }, 0),
+        // Only this artisan's own line items, and never cancelled orders
+        revenue: allOrders.reduce((sum: number, o: any) => (o.status === 'Cancelled' ? sum : sum + artisanShare(o.items, userId)), 0),
       });
     } catch (e) {
       console.error('Failed to load artisan data', e);
@@ -317,7 +313,7 @@ function ArtisanDashboard({ userId }: { userId: string }) {
                     key={status}
                     variant={selectedOrder.status === status ? 'default' : 'outline'}
                     size="sm"
-                    disabled={updatingStatus || selectedOrder.status === status}
+                    disabled={updatingStatus || !allowedNextStatuses(selectedOrder.status, 'artisan').includes(status as any)}
                     onClick={() => handleUpdateOrderStatus(selectedOrder.id, status)}
                   >
                     {status}
@@ -327,11 +323,16 @@ function ArtisanDashboard({ userId }: { userId: string }) {
                   variant="destructive"
                   size="sm"
                   className="col-span-2"
-                  disabled={updatingStatus || selectedOrder.status === 'Cancelled'}
+                  disabled={updatingStatus || !allowedNextStatuses(selectedOrder.status, 'artisan').includes('Cancelled')}
                   onClick={() => handleUpdateOrderStatus(selectedOrder.id, 'Cancelled')}
                 >
                   Cancel Order
                 </Button>
+                {(selectedOrder as any).hasOtherArtisans && (
+                  <p className="col-span-2 text-xs text-muted-foreground">
+                    This order also contains other artisans&apos; items, so the KalaConnect team updates its status.
+                  </p>
+                )}
               </div>
               {updatingStatus && <Loader2 className="h-4 w-4 animate-spin mt-2" />}
             </div>
@@ -398,7 +399,8 @@ function BuyerDashboard({ userId }: { userId: string }) {
       ]);
 
       setOrders(ordersJson.data || []);
-      setProducts((productsJson.data || []).filter((p: any) => p.status === 'Active'));
+      // Don't recommend the user's own listings (accounts can be both buyer and artisan)
+      setProducts((productsJson.data || []).filter((p: any) => p.status === 'Active' && p.artisanId !== userId));
 
       let storedWishlist: BuyerProduct[] = [];
       try { storedWishlist = JSON.parse(localStorage.getItem('wishlist') || '[]'); } catch { storedWishlist = []; }
@@ -460,13 +462,8 @@ function BuyerDashboard({ userId }: { userId: string }) {
     Cancelled: { icon: XCircle, color: 'bg-red-500', progress: 0 },
   };
 
-  const totalSpent = orders.reduce((sum, o) => {
-    const raw = o.total;
-    let num = 0;
-    if (typeof raw === 'number') num = raw;
-    else if (typeof raw === 'string') num = parseFloat(raw.replace(/[^0-9.]+/g, '')) || 0;
-    return sum + num;
-  }, 0);
+  // Cancelled orders were never paid for (COD), so they don't count
+  const totalSpent = orders.reduce((sum, o) => sum + orderValue(o), 0);
 
   const pendingOrders = orders.filter(o => o.status === 'Processing' || o.status === 'Confirmed' || o.status === 'Shipped').length;
   const deliveredOrders = orders.filter(o => o.status === 'Delivered').length;

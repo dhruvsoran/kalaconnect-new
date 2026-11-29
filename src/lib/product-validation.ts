@@ -1,5 +1,6 @@
 import { sanitizeInput, sanitizeMultiline } from '@/lib/validation';
 import { validateImageInput } from '@/lib/product-images';
+import { normalizeCategory } from '@/lib/categories';
 
 export const PRODUCT_STATUSES = ['Active', 'Draft', 'Archived'];
 
@@ -33,7 +34,7 @@ export function buildProductFields(body: any, { partial }: { partial: boolean })
     if (!Number.isInteger(stock) || stock < 0 || stock > 100_000) return { ok: false, error: 'Invalid stock' };
     fields.stock = stock;
   }
-  if (has('category')) fields.category = str(body.category, 100);
+  if (!partial || has('category')) fields.category = normalizeCategory(body?.category);
   if (has('tags')) {
     fields.tags = Array.isArray(body.tags) ? body.tags.map((t: unknown) => str(t, 50)).filter(Boolean).slice(0, 20) : [];
   }
