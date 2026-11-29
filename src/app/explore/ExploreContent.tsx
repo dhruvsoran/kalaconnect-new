@@ -97,7 +97,7 @@ export default function ExploreContent({ initialProducts = [], serverLoaded = fa
     <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="text-center mb-8">
         <FadeIn direction="down">
-          <h1 className="text-3xl md:text-4xl font-bold font-headline">Discovery Center</h1>
+          <h1 className="text-3xl md:text-4xl font-bold font-headline">Discovery <span className="text-gradient">Center</span></h1>
         </FadeIn>
         <p className="mt-4 max-w-2xl mx-auto text-muted-foreground">
           Connect with Indian heritage and the souls behind the art.
@@ -400,8 +400,8 @@ const ProductCard = memo(function ProductCard({ product }: { product: Product })
 
   return (
     <div>
-      <div className="transition-transform duration-300 hover:-translate-y-1.5">
-        <Card className="overflow-hidden flex flex-col group transition-all duration-300">
+      <div className="h-full">
+        <Card className="overflow-hidden flex flex-col group h-full glass card-lift">
         <CardHeader className="p-0 relative">
           <div className="absolute top-2 right-2 z-10 flex gap-2">
             <div className="transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]">
@@ -420,7 +420,7 @@ const ProductCard = memo(function ProductCard({ product }: { product: Product })
               alt={product.name}
               width={800}
               height={800}
-              className="aspect-square object-cover w-full group-hover:scale-105 transition-transform duration-300"
+              className="aspect-square object-cover w-full transition-transform duration-700 group-hover:scale-110"
              
               sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
               quality={75}

@@ -8,56 +8,56 @@ import { FadeIn } from '@/components/motion-wrapper';
 
 export function AboutMission() {
   return (
-    <section className="py-16 md:py-24 bg-card/50">
+    <section className="py-16 md:py-24 aurora">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid md:grid-cols-2 gap-12 items-center">
           <FadeIn direction="left">
             <div className="relative">
-              <div className="absolute -inset-4 bg-gradient-to-r from-primary/20 to-haldi/20 rounded-3xl blur-2xl" />
+              <div className="absolute -inset-6 rounded-3xl bg-[radial-gradient(closest-side,hsl(var(--primary)/0.22),transparent)]" aria-hidden="true" />
               <div className="relative grid grid-cols-2 gap-4">
                 <div className="space-y-4">
-                  <div className="rounded-2xl overflow-hidden aspect-[3/4]">
+                  <div className="group rounded-2xl overflow-hidden aspect-[3/4] shadow-xl ring-1 ring-black/5">
                     <Image
                       src="https://m.media-amazon.com/images/I/81gi8NfPpIL.jpg"
                       alt="Traditional Indian Art"
                       width={300}
                       height={400}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                       sizes="(max-width: 768px) 50vw, 300px"
                       quality={60}
                     />
                   </div>
-                  <div className="rounded-2xl overflow-hidden aspect-square">
+                  <div className="group rounded-2xl overflow-hidden aspect-square shadow-xl ring-1 ring-black/5">
                     <Image
                       src="https://picsum.photos/seed/art1/400/400"
                       alt="Artisan at work"
                       width={400}
                       height={400}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                       sizes="(max-width: 768px) 50vw, 400px"
                       quality={60}
                     />
                   </div>
                 </div>
                 <div className="space-y-4 pt-8">
-                  <div className="rounded-2xl overflow-hidden aspect-square">
+                  <div className="group rounded-2xl overflow-hidden aspect-square shadow-xl ring-1 ring-black/5">
                     <Image
                       src="https://picsum.photos/seed/art2/400/400"
                       alt="Handmade painting"
                       width={400}
                       height={400}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                       sizes="(max-width: 768px) 50vw, 400px"
                       quality={60}
                     />
                   </div>
-                  <div className="rounded-2xl overflow-hidden aspect-[3/4]">
+                  <div className="group rounded-2xl overflow-hidden aspect-[3/4] shadow-xl ring-1 ring-black/5">
                     <Image
                       src="https://picsum.photos/seed/art3/300/400"
                       alt="Indian art collection"
                       width={300}
                       height={400}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                       sizes="(max-width: 768px) 50vw, 300px"
                       quality={60}
                     />

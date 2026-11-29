@@ -16,7 +16,7 @@ function VerifyEmailContent() {
 
   if (success) {
     return (
-      <Card className="mx-auto max-w-sm w-full shadow-2xl">
+      <Card className="glass mx-auto max-w-sm w-full shadow-2xl">
         <CardHeader>
           <div className="flex justify-center mb-4">
             <Link href="/" className="flex items-center gap-2 font-bold text-2xl">
@@ -43,7 +43,7 @@ function VerifyEmailContent() {
 
   if (error) {
     return (
-      <Card className="mx-auto max-w-sm w-full shadow-2xl">
+      <Card className="glass mx-auto max-w-sm w-full shadow-2xl">
         <CardHeader>
           <div className="flex justify-center mb-4">
             <Link href="/" className="flex items-center gap-2 font-bold text-2xl">
@@ -69,7 +69,7 @@ function VerifyEmailContent() {
   }
 
   return (
-    <Card className="mx-auto max-w-sm w-full shadow-2xl">
+    <Card className="glass mx-auto max-w-sm w-full shadow-2xl">
       <CardHeader>
         <div className="flex justify-center mb-4">
           <Link href="/" className="flex items-center gap-2 font-bold text-2xl">
@@ -99,7 +99,7 @@ function VerifyEmailContent() {
 
 export default function VerifyEmailPage() {
   return (
-    <div className="flex items-center justify-center min-h-screen px-4 py-8">
+    <div className="aurora flex items-center justify-center min-h-screen px-4 py-8">
       <div className="fixed inset-0 -z-10 overflow-hidden">
         <div className="absolute top-20 left-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
         <div className="absolute bottom-20 right-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl" />

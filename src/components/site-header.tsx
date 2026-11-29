@@ -36,8 +36,8 @@ export function SiteHeader() {
 
     return (
         <header className={cn(
-            "sticky top-0 z-50 w-full border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/60",
-            isScrolled && "shadow-sm"
+            "sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-md backdrop-saturate-150 transition-shadow duration-300",
+            isScrolled && "shadow-[0_8px_30px_-12px_hsl(var(--foreground)/0.18)]"
         )}>
             <div className="flex h-16 items-center px-4 sm:px-6 lg:px-8">
                 <Link href="/" className="mr-auto flex items-center gap-1.5 sm:gap-2 font-bold text-lg sm:text-xl font-headline transition-colors active:text-accent active:animate-pop">
@@ -132,6 +132,7 @@ export function SiteHeader() {
                     </Sheet>
                 </div>
             </div>
+            <div className="divider-gradient absolute inset-x-0 bottom-0" aria-hidden="true" />
         </header>
     );
 }

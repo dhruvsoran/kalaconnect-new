@@ -106,12 +106,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
         <div className="space-y-4">
-          <div className="relative aspect-square rounded-lg overflow-hidden border">
+          <div className="group relative aspect-square rounded-2xl overflow-hidden border shadow-xl shadow-primary/10">
             <Image
               src={product.image}
               alt={product.name}
               fill
-              className="object-cover"
+              className="object-cover transition-transform duration-700 group-hover:scale-105"
               priority
               sizes="(max-width: 1024px) 100vw, 50vw"
             />

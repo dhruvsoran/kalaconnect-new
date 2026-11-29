@@ -258,7 +258,7 @@
   background-clip: text;
 }
 
-/* `.reveal` is kept as a hook on sections but is intentionally a no-op:
+/* `.reveal` marks sections for <ScrollReveal/> (see the effects layer below).
    scroll-linked fades left tall above-the-fold content (e.g. the login card)
    semi-transparent until the user scrolled, delaying LCP. Content now paints
    immediately; hover lifts and the hero entrance still give the site motion. */
@@ -297,3 +297,146 @@
 }
 
 .cc-done #cookie-consent { display: none; }
+
+/* ───────────────────────── Visual effects layer ─────────────────────────
+   Everything below is CSS-only and GPU-friendly (opacity / transform /
+   static gradients). Backdrop blur is limited to the header and to cards on
+   larger screens, where it is cheap; phones get the same look without blur. */
+
+/* Glass surfaces */
+.glass {
+  background: hsl(var(--card) / 0.72);
+  border: 1px solid hsl(var(--border) / 0.7);
+  box-shadow: 0 1px 0 hsl(0 0% 100% / 0.5) inset, 0 10px 30px -12px hsl(var(--foreground) / 0.12);
+}
+.dark .glass {
+  background: hsl(var(--card) / 0.6);
+  box-shadow: 0 1px 0 hsl(0 0% 100% / 0.05) inset, 0 10px 30px -12px hsl(0 0% 0% / 0.6);
+}
+@media (min-width: 768px) {
+  .glass { backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
+}
+/* Light glass chips on top of the dark hero photo */
+.glass-hero {
+  background: hsl(0 0% 100% / 0.14);
+  border: 1px solid hsl(0 0% 100% / 0.22);
+}
+@media (min-width: 768px) {
+  .glass-hero { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+}
+
+/* Soft "aurora" washes behind sections (static gradients, no blur filter) */
+.aurora {
+  background:
+    radial-gradient(40rem 22rem at 8% 0%, hsl(var(--haldi) / 0.14), transparent 70%),
+    radial-gradient(36rem 24rem at 92% 30%, hsl(var(--primary) / 0.10), transparent 70%),
+    radial-gradient(30rem 20rem at 50% 100%, hsl(var(--neel) / 0.08), transparent 70%);
+}
+.dark .aurora {
+  background:
+    radial-gradient(40rem 22rem at 8% 0%, hsl(var(--haldi) / 0.08), transparent 70%),
+    radial-gradient(36rem 24rem at 92% 30%, hsl(var(--primary) / 0.07), transparent 70%),
+    radial-gradient(30rem 20rem at 50% 100%, hsl(var(--neel) / 0.10), transparent 70%);
+}
+
+/* Jaali (Indian lattice) pattern, used as a faint texture */
+.jaali {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1'%3E%3Cpath d='M28 4 L52 28 L28 52 L4 28 Z'/%3E%3Ccircle cx='28' cy='28' r='9'/%3E%3Ccircle cx='28' cy='28' r='3'/%3E%3Cpath d='M28 0v8M28 48v8M0 28h8M48 28h8'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56px 56px;
+}
+.jaali-ink {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23B4411A' stroke-width='1'%3E%3Cpath d='M28 4 L52 28 L28 52 L4 28 Z'/%3E%3Ccircle cx='28' cy='28' r='9'/%3E%3Ccircle cx='28' cy='28' r='3'/%3E%3Cpath d='M28 0v8M28 48v8M0 28h8M48 28h8'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56px 56px;
+}
+
+/* Card hover: lift + warm glow */
+.card-lift {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+@media (hover: hover) {
+  .card-lift:hover {
+    transform: translateY(-6px);
+    border-color: hsl(var(--primary) / 0.35);
+    box-shadow: 0 22px 40px -18px hsl(var(--primary) / 0.35), 0 8px 16px -10px hsl(var(--foreground) / 0.15);
+  }
+}
+
+/* Gradient ring that lights up on hover (sindoor → haldi → neel) */
+.glow-ring { position: relative; isolation: isolate; }
+.glow-ring::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--haldi)), hsl(var(--neel)));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.35;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: -1;
+}
+.glow-ring:hover::before { opacity: 1; }
+
+/* Light sweep across primary buttons on hover */
+.btn-shine { position: relative; overflow: hidden; }
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, hsl(0 0% 100% / 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+  pointer-events: none;
+}
+.btn-shine:hover::after { transform: translateX(120%); }
+
+/* Slow zoom on hero photos ("Ken Burns") — larger screens only; on phones the
+   continuous animation costs more battery/CPU than it adds */
+@media (min-width: 768px) {
+  .ken-burns { animation: ken-burns 18s ease-in-out infinite alternate; will-change: transform; }
+}
+@keyframes ken-burns {
+  from { transform: scale(1); }
+  to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
+}
+
+/* Icon that floats up a little when its card is hovered */
+.group:hover .float-on-hover { transform: translateY(-4px) rotate(-3deg); }
+.float-on-hover { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* Hairline gradient divider */
+.divider-gradient {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.5), hsl(var(--haldi) / 0.6), hsl(var(--neel) / 0.4), transparent);
+}
+
+/* Scroll reveal, driven by <ScrollReveal/>: only elements that start below
+   the fold are hidden, so nothing above the fold waits for JavaScript. */
+.reveal-pending {
+  opacity: 0;
+  transform: translate3d(var(--reveal-x, 0px), var(--reveal-y, 24px), 0);
+}
+.reveal-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+/* Gentle fade on every page change. Opacity only (a transform here would
+   break position:fixed children) and never fully transparent, so it doesn't
+   delay the largest paint. */
+.page-enter { animation: page-enter 0.4s ease-out both; }
+@keyframes page-enter {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ken-burns, .page-enter { animation: none; }
+  .reveal-pending { opacity: 1; transform: none; }
+  .card-lift, .btn-shine::after, .float-on-hover { transition: none; }
+}

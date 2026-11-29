@@ -2,8 +2,10 @@ import Link from 'next/link';
 
 export function SiteFooter() {
     return (
-        <footer className="bg-card border-t">
-            <div className="container mx-auto py-12 px-4 sm:px-6 lg:px-8">
+        <footer className="relative overflow-hidden bg-card">
+            <div className="divider-gradient" aria-hidden="true" />
+            <div className="jaali-ink pointer-events-none absolute inset-0 opacity-[0.035]" aria-hidden="true" />
+            <div className="relative container mx-auto py-12 px-4 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
                     <div>
                         <h3 className="font-headline font-bold text-lg mb-4">कलाConnect</h3>
