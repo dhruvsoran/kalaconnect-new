@@ -63,15 +63,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     setIsSwitching(true);
     try {
       const token = localStorage.getItem('token');
-      if (!token) {
+      const res = await fetch('/api/auth/role', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify({ role: newRole }),
+      });
+      if (res.status === 401) {
         router.push('/login?returnTo=/dashboard');
         return;
       }
-      const res = await fetch('/api/auth/role', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ role: newRole }),
-      });
       const json = await res.json();
       if (json.error) throw new Error(json.error);
       localStorage.setItem('userRole', json.role);

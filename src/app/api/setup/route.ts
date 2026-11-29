@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getDb } from '@/lib/mongodb';
 import { hashPassword } from '@/lib/password';
-import { signToken } from '@/lib/jwt';
+import { issueToken } from '@/lib/auth-server';
 import { validatePassword } from '@/lib/password-validation';
 
 const SETUP_SECRET = process.env.SETUP_SECRET as string;
@@ -78,6 +78,6 @@ export async function POST(req: Request) {
   const hash = hashPassword(password);
   const res = await users.insertOne({ email, password: hash, name: name || 'Admin', role: 'admin', createdAt: new Date() });
   const user = { id: res.insertedId?.toString?.() || null, email, name: name || 'Admin', role: 'admin' };
-  const token = signToken({ sub: user.id, email: user.email });
+  const token = issueToken({ id: user.id || '', email: user.email });
   return NextResponse.json({ token, user, message: 'Admin user created' });
 }

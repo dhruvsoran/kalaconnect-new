@@ -5,8 +5,9 @@ import { motion } from 'framer-motion';
 import { KalaConnectIcon } from '@/components/icons';
 
 const INTRO_SEEN_KEY = 'kc_intro_seen';
-const LOGO_HOLD_MS = 1400;
-const CURTAIN_EXIT_MS = 900;
+// Kept short: the intro used to cover the page for ~2.3 s on every new session
+const LOGO_HOLD_MS = 500;
+const CURTAIN_EXIT_MS = 500;
 
 type Stage = 'checking' | 'logo' | 'opening' | 'done';
 
@@ -17,12 +18,13 @@ export function WelcomeCurtain() {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let seen = false;
     try {
-      seen = sessionStorage.getItem(INTRO_SEEN_KEY) === '1';
+      // Once per browser (not per tab session), and only on the home page
+      seen = localStorage.getItem(INTRO_SEEN_KEY) === '1';
     } catch {
-      seen = false;
+      seen = true;
     }
-    if (seen || reducedMotion) {
-      try { sessionStorage.setItem(INTRO_SEEN_KEY, '1'); } catch { /* storage unavailable */ }
+    if (seen || reducedMotion || window.location.pathname !== '/') {
+      try { localStorage.setItem(INTRO_SEEN_KEY, '1'); } catch { /* storage unavailable */ }
       setStage('done');
       return;
     }
@@ -37,7 +39,7 @@ export function WelcomeCurtain() {
 
   useEffect(() => {
     if (stage === 'done') {
-      try { sessionStorage.setItem(INTRO_SEEN_KEY, '1'); } catch { /* ignore */ }
+      try { localStorage.setItem(INTRO_SEEN_KEY, '1'); } catch { /* ignore */ }
       document.body.style.removeProperty('overflow');
       return;
     }

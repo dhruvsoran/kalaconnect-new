@@ -64,7 +64,7 @@ export default function ExploreContent({ initialProducts = [] }: { initialProduc
     if (initialProducts.length > 0) return;
     async function fetchProducts() {
       try {
-        const res = await fetch('/api/db/products?select=id,name,description,price,image,artisanName,status,category,tags');
+        const res = await fetch('/api/db/products?select=name,description,price,image,artisanName,status,category,tags');
         if (!res.ok) throw new Error('Failed to load products');
         const json = await res.json();
         setProducts(json.data || []);

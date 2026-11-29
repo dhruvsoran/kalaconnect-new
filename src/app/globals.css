@@ -80,8 +80,16 @@
     #4caf50
   );
   background-size: 400% 400%;
-  animation: liquid-motion 12s ease infinite;
+  background-position: 0% 50%;
   opacity: 0.4;
+}
+
+/* Animating a full-screen gradient repaints the whole page every frame —
+   only do it on large screens where the GPU can afford it. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .liquid-background {
+    animation: liquid-motion 12s ease infinite;
+  }
 }
 
 .dark .liquid-background {
@@ -227,4 +235,18 @@
 
 .border-gradient:hover::before {
   opacity: 0.6;
+}
+
+/* Hero entrance: pure CSS so text is painted before JavaScript loads
+   (framer-motion `initial={{ opacity: 0 }}` kept the LCP text invisible
+   until hydration). */
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-rise {
+  animation: hero-rise 0.5s cubic-bezier(0.25, 0.4, 0.25, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise { animation: none; }
 }

@@ -1,5 +1,10 @@
 import type { Metadata } from 'next';
 import { HomePage } from '@/components/home-page';
+import { getFeaturedProducts, getHomeStats } from '@/lib/home-data';
+
+// Rendered on the server and refreshed every 5 minutes, so visitors get real
+// numbers and products in the first HTML response instead of after JS loads
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'कलाConnect — Indian Art Marketplace | Buy Handcrafted Art Online',
@@ -22,6 +27,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Page() {
-  return <HomePage />;
+export default async function Page() {
+  const [stats, featured] = await Promise.all([getHomeStats(), getFeaturedProducts(8)]);
+  return <HomePage stats={stats} featured={featured} />;
 }

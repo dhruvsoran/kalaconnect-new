@@ -15,6 +15,7 @@ import { Upload, Loader2 } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useUser } from "@/auth";
 import { useRouter } from "next/navigation";
+import { compressImage } from '@/lib/image-compress';
 
 const profileSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -97,14 +98,15 @@ export default function ProfilePage() {
     fetchProfile();
   }, [fetchProfile]);
 
-  const handleAvatarChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        form.setValue("avatar", reader.result as string);
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    try {
+      // Avatars are shown small — 256px keeps them well under the 300 KB limit
+      const dataUrl = await compressImage(file, { maxSize: 256, quality: 0.85 });
+      form.setValue("avatar", dataUrl);
+    } catch (e: any) {
+      toast({ variant: "destructive", title: "Image error", description: e?.message || "Could not read that image." });
     }
   };
 
@@ -130,7 +132,7 @@ export default function ProfilePage() {
         }),
       });
       const json = await res.json();
-      if (json.ok || json.ok === undefined) {
+      if (res.ok && !json.error) {
         setProfile(prev => prev ? { ...prev, ...values } : null);
         toast({
           title: "Profile Saved!",
@@ -165,6 +167,8 @@ export default function ProfilePage() {
       });
       const json = await res.json();
       if (json.error) throw new Error(json.error);
+      // Other sessions were signed out; keep this one with the fresh token
+      if (json.token) localStorage.setItem('token', json.token);
       toast({ title: 'Password updated', description: 'You can now log in with your new password.' });
       setCurrentPassword('');
       setNewPassword('');

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getDb } from '@/lib/mongodb';
 import ExploreContent from './ExploreContent';
+import { withImageUrls } from '@/lib/product-images';
 
 export const metadata: Metadata = {
   title: 'Explore Artworks',
@@ -19,18 +20,29 @@ async function getProducts() {
   try {
     const db = await getDb();
     const col = db.collection('products');
-    const items = await col.find({ status: 'Active' }).sort({ createdAt: -1 }).toArray();
-    return items.map(it => ({
-      id: it._id.toString(),
-      name: it.name,
-      description: it.description,
-      price: it.price,
-      image: it.image,
-      artisanName: it.artisanName,
-      status: it.status,
-      category: it.category,
-      tags: it.tags,
-    }));
+    // Images are referenced by URL (served + cached by /api/images/products/:id)
+    // instead of being inlined into the HTML/RSC payload as base64
+    const items = await col
+      .find({ status: 'Active' })
+      .project({ name: 1, description: 1, price: 1, image: 1, artisanName: 1, status: 1, category: 1, tags: 1, createdAt: 1, updatedAt: 1 })
+      .sort({ createdAt: -1 })
+      .limit(200)
+      .toArray();
+    return items.map((it: any) => {
+      const id = it._id.toString();
+      const p: any = withImageUrls({ ...it, id }, id);
+      return {
+        id,
+        name: p.name,
+        description: p.description,
+        price: p.price,
+        image: p.image,
+        artisanName: p.artisanName,
+        status: p.status,
+        category: p.category,
+        tags: p.tags,
+      };
+    });
   } catch {
     return [];
   }

@@ -12,8 +12,8 @@ async function logAuth(level: string, message: string, details: string, extra?: 
 }
 
 export async function POST(req: Request) {
-  const { email } = await req.json();
-  if (!email || !validateEmail(email)) {
+  const { email } = await req.json().catch(() => ({}));
+  if (typeof email !== 'string' || !validateEmail(email)) {
     return NextResponse.json({ error: 'Invalid email format' }, { status: 400 });
   }
 
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
     // Do not leak error to client — keep generic response
     console.error('Forgot password flow failed:', e);
     logAuth('error', 'Password reset flow failed', `Email: ${user.email}`);
-    return NextResponse.json({ error: genericResponse.message }, { status: 500 });
+    return NextResponse.json(genericResponse);
   }
 
   logAuth('success', 'Password reset email sent', `Email: ${user.email}`, { userId: user.id || user._id?.toString?.(), userEmail: user.email });

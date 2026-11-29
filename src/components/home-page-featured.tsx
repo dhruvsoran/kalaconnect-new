@@ -23,13 +23,14 @@ type Product = {
   status: string;
 };
 
-export function FeaturedProducts() {
-  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
+export function FeaturedProducts({ initialProducts = [] }: { initialProducts?: Product[] }) {
+  const [featuredProducts, setFeaturedProducts] = useState<Product[]>(initialProducts);
 
   useEffect(() => {
+    if (initialProducts.length > 0) return; // already server-rendered
     async function fetchData() {
       try {
-        const res = await fetch('/api/db/products?select=id,name,price,image,artisanName,status&limit=8');
+        const res = await fetch('/api/db/products?select=name,description,price,image,artisanName,status&limit=8');
         const json = await res.json();
         setFeaturedProducts(json.data || []);
       } catch (e) {
@@ -37,7 +38,7 @@ export function FeaturedProducts() {
       }
     }
     fetchData();
-  }, []);
+  }, [initialProducts.length]);
 
   return (
     <section className="py-16 md:py-24 bg-card/50">
@@ -124,7 +125,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
               className="absolute bottom-4 left-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
             >
               <Button size="sm" asChild className="w-full">
-                <Link href="/explore">View Details</Link>
+                <Link href={`/product/${product.id}`}>View Details</Link>
               </Button>
             </motion.div>
           </div>

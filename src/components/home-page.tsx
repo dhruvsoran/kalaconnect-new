@@ -5,20 +5,19 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowRight, Shield, Truck, Heart, Globe, Sparkles, Users, Star, Palette, Eye } from 'lucide-react';
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
-import { useEffect, useState } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 import dynamic from 'next/dynamic';
+import type { HomeStats, FeaturedProduct } from '@/lib/home-data';
 
-const FeaturedProducts = dynamic(() => import('@/components/home-page-featured').then(m => m.FeaturedProducts), { ssr: false });
-const HowItWorks = dynamic(() => import('@/components/home-page-how-it-works').then(m => m.HowItWorks), { ssr: false });
-const AIFeatures = dynamic(() => import('@/components/home-page-ai-features').then(m => m.AIFeatures), { ssr: false });
-const BuyersArtisans = dynamic(() => import('@/components/home-page-buyers-artisans').then(m => m.BuyersArtisans), { ssr: false });
-const AboutMission = dynamic(() => import('@/components/home-page-about').then(m => m.AboutMission), { ssr: false });
-const CTASection = dynamic(() => import('@/components/home-page-cta').then(m => m.CTASection), { ssr: false });
-const ContactSection = dynamic(() => import('@/components/home-page-contact').then(m => m.ContactSection), { ssr: false });
+const FeaturedProducts = dynamic(() => import('@/components/home-page-featured').then(m => m.FeaturedProducts));
+const HowItWorks = dynamic(() => import('@/components/home-page-how-it-works').then(m => m.HowItWorks));
+const AIFeatures = dynamic(() => import('@/components/home-page-ai-features').then(m => m.AIFeatures));
+const BuyersArtisans = dynamic(() => import('@/components/home-page-buyers-artisans').then(m => m.BuyersArtisans));
+const AboutMission = dynamic(() => import('@/components/home-page-about').then(m => m.AboutMission));
+const CTASection = dynamic(() => import('@/components/home-page-cta').then(m => m.CTASection));
+const ContactSection = dynamic(() => import('@/components/home-page-contact').then(m => m.ContactSection));
 
 const heroImages = [
   { src: 'https://m.media-amazon.com/images/I/910AD6dqhXL.jpg', alt: 'Traditional Indian painting' },
@@ -26,25 +25,11 @@ const heroImages = [
   { src: 'https://5.imimg.com/data5/SELLER/Default/2023/2/SD/UG/OS/9107407/abstract-wall-painting-for-home-city-by-the-lake.jpg', alt: 'Abstract art' },
 ];
 
-export function HomePage() {
-  const [stats, setStats] = useState({ productCount: 0, artisanCount: 0, buyerCount: 0, orderCount: 0 });
-  const { scrollY } = useScroll();
-  const heroParallax = useTransform(scrollY, [0, 500], [0, 150]);
-  const heroOpacity = useTransform(scrollY, [0, 400], [1, 0.3]);
-  const heroScale = useTransform(scrollY, [0, 500], [1, 1.1]);
+// Hide the counters until they say something good about the marketplace
+const MIN_STAT_TO_SHOW = 10;
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const res = await fetch('/api/stats');
-        const json = await res.json();
-        setStats(json);
-      } catch (e) {
-        console.error('Failed to load stats', e);
-      }
-    }
-    fetchData();
-  }, []);
+export function HomePage({ stats, featured }: { stats: HomeStats; featured: FeaturedProduct[] }) {
+  const showStats = Math.max(stats.artisanCount, stats.productCount, stats.buyerCount, stats.orderCount) >= MIN_STAT_TO_SHOW;
 
   const [emblaRef] = useEmblaCarousel({ loop: true }, [
     Autoplay({ delay: 3000, stopOnInteraction: false }),
@@ -54,84 +39,45 @@ export function HomePage() {
     <main className="overflow-hidden">
       {/* Hero Section */}
       <section className="relative min-h-[80vh] sm:min-h-[90vh] flex items-center justify-center text-center text-white overflow-hidden">
-        <motion.div className="absolute inset-0 -z-10" style={{ y: heroParallax, opacity: heroOpacity, scale: heroScale }}>
+        <div className="absolute inset-0 -z-10">
           <div className="overflow-hidden h-full" ref={emblaRef}>
             <div className="flex h-full">
               {heroImages.map((image, index) => (
                 <div className="relative flex-[0_0_100%] h-full" key={index}>
-                  <Image src={image.src} alt={image.alt} fill className="object-cover" priority={index === 0} sizes="100vw" quality={60} fetchPriority={index === 0 ? 'high' : undefined} placeholder="blur" blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMCwsKCwsMERAODg4SERgcExYXFBYXGhUWIB4hGxsbFB8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8f/8AAWgCAAEAAQERAhEQAhEA/9oADAMBAAIRAxEAPwD3+gD/2Q==" />
+                  <Image src={image.src} alt={image.alt} fill className="object-cover" priority={index === 0} loading={index === 0 ? undefined : 'lazy'} sizes="100vw" quality={55} fetchPriority={index === 0 ? 'high' : 'low'} placeholder="blur" blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMCwsKCwsMERAODg4SERgcExYXFBYXGhUWIB4hGxsbFB8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8f/8AAWgCAAEAAQERAhEQAhEA/9oADAMBAAIRAxEAPwD3+gD/2Q==" />
                   <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/70" />
                 </div>
               ))}
             </div>
           </div>
-        </motion.div>
+        </div>
 
         <div className="absolute top-32 left-8 w-24 h-24 bg-primary/30 rounded-full blur-3xl animate-float" />
         <div className="absolute bottom-32 right-8 w-40 h-40 bg-amber-500/20 rounded-full blur-3xl animate-float-slow" />
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, ease: [0.25, 0.4, 0.25, 1] }}
-            className="max-w-4xl mx-auto"
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="mb-6"
-            >
+          <div className="max-w-4xl mx-auto">
+            <div className="mb-6 hero-rise">
               <Badge variant="secondary" className="bg-white/10 text-white border-white/20 px-4 py-1.5 text-sm backdrop-blur-sm">
                 <Sparkles className="h-4 w-4 mr-2 text-amber-400" />
                 AI-Powered Artisan Marketplace
               </Badge>
-            </motion.div>
+            </div>
 
-            <h1 className="text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-bold font-headline tracking-tight leading-[0.9]">
-              <motion.span
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.4 }}
-                className="block"
-              >
-                Empowering
-              </motion.span>
-              <motion.span
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.6 }}
-                className="block text-gradient mt-2"
-              >
-                Indian Artisans
-              </motion.span>
+            <h1 className="hero-rise text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-bold font-headline tracking-tight leading-[0.9]">
+              <span className="block">Empowering</span>
+              <span className="block text-gradient mt-2">Indian Artisans</span>
             </h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.8 }}
-              className="mt-8 max-w-2xl mx-auto text-lg md:text-xl text-neutral-200 leading-relaxed"
-            >
+            <p className="mt-8 max-w-2xl mx-auto text-lg md:text-xl text-neutral-200 leading-relaxed">
               A digital bridge connecting India&apos;s finest artisans directly to art lovers worldwide.
               Every purchase preserves centuries of heritage and supports independent craftspeople.
-            </motion.p>
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.9 }}
-              className="mt-4 max-w-2xl mx-auto text-base text-neutral-300 leading-relaxed"
-            >
+            </p>
+            <p className="mt-4 max-w-2xl mx-auto text-base text-neutral-300 leading-relaxed">
               KalaConnect is an Indian art marketplace featuring authentic Madhubani paintings from Bihar, Warli tribal art from Maharashtra, Tanjore paintings with gold leaf from Tamil Nadu, Pichwai devotional art from Rajasthan, Rajasthani miniature paintings, handwoven textiles including Banarasi silk and Kanchipuram weaves, traditional sculptures, and more — all directly from the artisans who create them.
-            </motion.p>
+            </p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 1.0 }}
-              className="mt-10 flex flex-col sm:flex-row justify-center items-center gap-4"
-            >
+            <div className="mt-10 flex flex-col sm:flex-row justify-center items-center gap-4 hero-rise" style={{ animationDelay: '0.15s' }}>
               <motion.div whileHover={{ scale: 1.05, boxShadow: '0 0 40px rgba(59,130,246,0.5)' }} whileTap={{ scale: 0.95 }}>
                 <Button size="lg" asChild className="w-full sm:w-auto text-lg px-8 py-6 bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg">
                   <Link href="/explore">
@@ -145,14 +91,9 @@ export function HomePage() {
                   <Link href="/register?role=artisan">Start Selling</Link>
                 </Button>
               </motion.div>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 1.4 }}
-              className="mt-12 flex flex-wrap justify-center gap-6 md:gap-8 text-sm text-neutral-300"
-            >
+            <div className="mt-12 flex flex-wrap justify-center gap-6 md:gap-8 text-sm text-neutral-300">
               {[
                 { icon: <Shield className="h-4 w-4" />, text: 'Cash on Delivery' },
                 { icon: <Truck className="h-4 w-4" />, text: 'Pan-India Delivery' },
@@ -164,8 +105,8 @@ export function HomePage() {
                   <span>{item.text}</span>
                 </div>
               ))}
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         </div>
 
         <motion.div
@@ -185,6 +126,7 @@ export function HomePage() {
       </section>
 
       {/* Stats Bar */}
+      {showStats && (
       <section className="py-6 bg-card border-y">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
@@ -212,9 +154,10 @@ export function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
-      {/* Dynamically loaded sections */}
-      <FeaturedProducts />
+      {/* Code-split sections, still server-rendered */}
+      <FeaturedProducts initialProducts={featured} />
       <HowItWorks />
       <AIFeatures />
       <BuyersArtisans />

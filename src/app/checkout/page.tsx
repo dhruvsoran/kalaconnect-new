@@ -131,9 +131,9 @@ export default function CheckoutPage() {
             const json = await res.json();
             if (json.error) throw new Error(json.error);
             orderSuccess = true;
-        } catch (e) {
+        } catch (e: any) {
             console.error('Failed to persist order', e);
-            toast({ variant: 'destructive', title: 'Order Failed', description: 'Could not place your order. Please try again.' });
+            toast({ variant: 'destructive', title: 'Order Failed', description: e?.message || 'Could not place your order. Please try again.' });
             setIsLoading(false);
             return;
         }

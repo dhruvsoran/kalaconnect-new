@@ -13,7 +13,7 @@ interface BlogPostingSchemaProps {
 export function BlogPostingSchema({
   title,
   description,
-  image = 'https://www.kalaconnect.me/og-image.svg',
+  image = 'https://www.kalaconnect.me/opengraph-image',
   datePublished,
   dateModified,
   author = 'KalaConnect',

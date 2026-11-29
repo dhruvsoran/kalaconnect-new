@@ -42,6 +42,12 @@ async function main() {
     return doc || null;
   };
 
+  // Store a small URL for base64 product images instead of copying the bytes
+  const imageFor = (product) =>
+    typeof product.image === 'string' && product.image.startsWith('data:')
+      ? `/api/images/products/${product._id.toString()}`
+      : product.image;
+
   // Orders
   const orderCursor = orders.find({});
   let fixedOrders = 0;
@@ -50,8 +56,8 @@ async function main() {
     let changed = false;
     for (const item of order.items) {
       const product = await lookupProduct(item.productId, item.productName);
-      if (product && product.image && item.image !== product.image) {
-        item.image = product.image;
+      if (product && product.image && item.image !== imageFor(product)) {
+        item.image = imageFor(product);
         changed = true;
       } else if (!item.image) {
         item.image = ''; // normalize missing vs empty
@@ -71,8 +77,8 @@ async function main() {
     let changed = false;
     for (const item of cart.items) {
       const product = await lookupProduct(item.id, item.name);
-      if (product && product.image && item.image !== product.image) {
-        item.image = product.image;
+      if (product && product.image && item.image !== imageFor(product)) {
+        item.image = imageFor(product);
         changed = true;
       }
     }

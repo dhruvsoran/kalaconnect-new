@@ -5,15 +5,15 @@ const nextConfig: NextConfig = {
 
   experimental: {
     serverActions: {
-      bodySizeLimit: '10mb',
+      bodySizeLimit: '3mb', // product images are compressed in the browser (≤1.5 MB)
+      // Only our own domains may invoke server actions cross-origin. Dev
+      // tunnels (Codespaces etc.) are allowed outside production only.
       allowedOrigins: [
-        '*.app.github.dev',
-        '*.github.dev',
-        'localhost:3000',
-        '127.0.0.1:3000',
         'kalaconnect.me',
         'www.kalaconnect.me',
-        '*.vercel.app',
+        ...(process.env.NODE_ENV === 'production'
+          ? []
+          : ['localhost:3000', '127.0.0.1:3000', '*.app.github.dev']),
       ],
     },
   },
@@ -66,6 +66,12 @@ const nextConfig: NextConfig = {
         hostname: 'png.pngtree.com',
         pathname: '/**',
       },
+      {
+        // Google account avatars
+        protocol: 'https',
+        hostname: 'lh3.googleusercontent.com',
+        pathname: '/**',
+      },
     ],
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 60 * 60 * 24 * 30,
@@ -81,7 +87,8 @@ const nextConfig: NextConfig = {
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'X-Frame-Options', value: 'DENY' },
         { key: 'X-XSS-Protection', value: '1; mode=block' },
-        { key: 'Referrer-Policy', value: 'origin-when-cross-origin' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
         {
           key: 'Content-Security-Policy',
@@ -89,9 +96,12 @@ const nextConfig: NextConfig = {
             "default-src 'self'",
             "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://tpc.googlesyndication.com https://adservice.google.com https://adservice.google.co.in",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-            "img-src 'self' data: blob: https://placehold.co https://picsum.photos https://m.media-amazon.com https://5.imimg.com https://png.pngtree.com https://www.google-analytics.com https://pagead2.googlesyndication.com",
+            "img-src 'self' data: blob: https://placehold.co https://picsum.photos https://m.media-amazon.com https://5.imimg.com https://png.pngtree.com https://lh3.googleusercontent.com https://www.google-analytics.com https://pagead2.googlesyndication.com",
             "font-src 'self' https://fonts.gstatic.com",
-            "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://pagead2.googlesyndication.com https://*.vercel.app",
+            "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://*.google-analytics.com https://pagead2.googlesyndication.com",
+            "base-uri 'self'",
+            "form-action 'self' https://accounts.google.com",
+            "object-src 'none'",
             "frame-src 'self' https://pagead2.googlesyndication.com https://tpc.googlesyndication.com",
             "frame-ancestors 'none'",
           ].join('; '),

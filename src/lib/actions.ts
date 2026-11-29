@@ -20,7 +20,10 @@ import {
   getOrderById
 } from "@/lib/db";
 import { revalidatePath } from "next/cache";
-import { verifyToken } from "@/lib/jwt";
+import { getUserFromToken } from "@/lib/auth-server";
+import { buildProductFields } from "@/lib/product-validation";
+import { IMAGE_ROUTE_PREFIX, isDataUri } from "@/lib/product-images";
+import { canArtisanUpdateOrder, isOrderStatus } from "@/lib/order-rules";
 import { notifyUrlUpdate, notifyUrlRemoval } from "@/lib/indexnow";
 
 type GenerateProductDescriptionActionInput = {
@@ -38,14 +41,9 @@ async function getCurrentUser(authToken?: string): Promise<{ userId: string; rol
     let token = authToken;
     if (!token) {
       const cookieStore = await cookies();
-      token = cookieStore.get('token')?.value || cookieStore.get('auth_token')?.value;
+      token = cookieStore.get('auth_token')?.value;
     }
-    if (!token) return null;
-    const payload = verifyToken(token);
-    if (!payload?.sub || !payload?.email) return null;
-    const { getDb } = await import('@/lib/mongodb');
-    const db = await getDb();
-    const user = await db.collection('users').findOne({ email: payload.email });
+    const user = await getUserFromToken(token);
     if (!user) return null;
     return {
       userId: user._id.toString(),
@@ -62,6 +60,9 @@ async function getCurrentUser(authToken?: string): Promise<{ userId: string; rol
 const aiThrottle = new Map<string, { count: number; resetAt: number }>();
 function checkAiThrottle(userKey: string, max = 10): boolean {
   const now = Date.now();
+  if (aiThrottle.size > 5000) {
+    for (const [k, v] of aiThrottle) if (now > v.resetAt) aiThrottle.delete(k);
+  }
   const entry = aiThrottle.get(userKey);
   if (!entry || now > entry.resetAt) {
     aiThrottle.set(userKey, { count: 1, resetAt: now + 5 * 60 * 1000 });
@@ -81,7 +82,32 @@ export async function generateProductDescriptionAction(input: GenerateProductDes
         return { error: "AI limit reached. Please try again in a few minutes." };
     }
     try {
-        const result = await generateProductDescription(input);
+        let productImageUri = typeof input?.productImageUri === 'string' ? input.productImageUri : '';
+        // Editing an existing product: the form holds our image URL, not the bytes
+        if (productImageUri.startsWith(IMAGE_ROUTE_PREFIX)) {
+            const id = decodeURIComponent(productImageUri.slice(IMAGE_ROUTE_PREFIX.length).split('?')[0]);
+            const existing = await getProductByIdForAction(id);
+            if (!existing || (user.role !== 'admin' && existing.artisanId !== user.userId)) {
+                return { error: "Product not found." };
+            }
+            productImageUri = existing.image || '';
+        }
+        if (!isDataUri(productImageUri) && !productImageUri.startsWith('https://')) {
+            return { error: "Please upload an image first." };
+        }
+        if (productImageUri.length > 2.5 * 1024 * 1024) {
+            return { error: "Image is too large (max 1.5 MB)." };
+        }
+        const clip = (v: unknown, n = 300) => (typeof v === 'string' ? v.slice(0, n) : '');
+        const result = await generateProductDescription({
+            productImageUri,
+            productName: clip(input.productName, 150),
+            artisanCulture: clip(input.artisanCulture),
+            craftTechniques: clip(input.craftTechniques),
+            productMaterials: clip(input.productMaterials),
+            productDimensions: clip(input.productDimensions),
+            productRegion: clip(input.productRegion),
+        });
         return { productDescription: result.productDescription };
     } catch (error) {
         console.error("Error in generateProductDescriptionAction:", error);
@@ -98,7 +124,14 @@ export async function createMarketingContentAction(input: CreateMarketingContent
         return { error: "AI limit reached. Please try again in a few minutes." };
     }
     try {
-        const result = await createMarketingContent(input);
+        const clip = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : '');
+        const result = await createMarketingContent({
+            productName: clip(input?.productName, 150),
+            productDescription: clip(input?.productDescription, 5000),
+            artisanName: clip(input?.artisanName, 100),
+            cultureHeritage: clip(input?.cultureHeritage, 1000),
+            targetAudience: clip(input?.targetAudience, 500),
+        });
         return { socialMediaPost: result.socialMediaPost, emailCampaign: result.emailCampaign };
     } catch (error) {
         console.error("Error in createMarketingContentAction:", error);
@@ -115,7 +148,9 @@ export async function getChatbotAssistanceAction(input: GetChatbotAssistanceInpu
         return { error: "AI limit reached. Please try again in a few minutes." };
     }
     try {
-        const result = await getChatbotAssistance(input);
+        const query = typeof input?.query === 'string' ? input.query.slice(0, 2000) : '';
+        if (!query.trim()) return { error: "Please type a question." };
+        const result = await getChatbotAssistance({ query });
         return { response: result.response };
     } catch (error) {
         console.error("Error in getChatbotAssistanceAction:", error);
@@ -139,7 +174,7 @@ export async function saveProductAction(productData: {
     authToken?: string;
 }) {
     try {
-        const { isEditing, productId, artisanId, artisanName, authToken, ...newProductData } = productData;
+        const { isEditing, productId, artisanId, authToken } = productData || ({} as any);
         const user = await getCurrentUser(authToken);
         if (!user) {
             return { error: "Authentication required." };
@@ -148,31 +183,44 @@ export async function saveProductAction(productData: {
             return { error: "Only artisans can sell products." };
         }
 
+        // Whitelist + validate everything the client sent (types, sizes, image)
+        const built = buildProductFields(productData, { partial: false });
+        if (!built.ok) {
+            // On edit an unchanged image is fine; retry as a partial update
+            if (!(isEditing && productId)) return { error: built.error };
+        }
+
         if (isEditing && productId) {
             const existingProduct = await getProductByIdForAction(productId);
             if (!existingProduct || (user.role !== 'admin' && existingProduct.artisanId !== user.userId)) {
                 return { error: "You can only edit your own products." };
             }
-            const productToUpdate: Partial<Product> = { ...newProductData };
-            await updateProduct(productId, productToUpdate);
+            const partial = buildProductFields(productData, { partial: true });
+            if (!partial.ok) return { error: partial.error };
+            await updateProduct(productId, partial.fields as Partial<Product>);
             await notifyUrlUpdate([`https://www.kalaconnect.me/product/${productId}`]);
         } else {
-            if (user.role !== 'admin' && artisanId !== user.userId) {
+            if (!built.ok) return { error: built.error };
+            if (user.role !== 'admin' && artisanId && artisanId !== user.userId) {
                 return { error: "You can only create products for your own account." };
             }
-            const productToAdd: Omit<Product, '_id' | 'createdAt' | 'updatedAt'> = {
-              ...newProductData,
-              artisanId: user.role === 'admin' ? artisanId : user.userId,
-              artisanName: artisanName || user.name,
-            };
+            // Admins may create on behalf of an artisan; everyone else owns what they create
+            const ownerId = user.role === 'admin' && typeof artisanId === 'string' && artisanId ? artisanId : user.userId;
+            const productToAdd = {
+              ...built.fields,
+              artisanId: ownerId,
+              artisanName: user.role === 'admin' && typeof productData.artisanName === 'string' && productData.artisanName
+                ? productData.artisanName.slice(0, 100)
+                : user.name,
+            } as Omit<Product, '_id' | 'createdAt' | 'updatedAt'>;
             const savedProduct = await addProduct(productToAdd);
             await notifyUrlUpdate([`https://www.kalaconnect.me/product/${savedProduct._id}`]);
         }
-        
+
         revalidatePath('/dashboard/products');
         revalidatePath('/explore');
         revalidatePath('/');
-        
+
         return { success: true, product: null };
     } catch (error) {
         console.error("Error in saveProductAction:", error);
@@ -184,6 +232,7 @@ async function getProductByIdForAction(id: string) {
     try {
         const { getDb } = await import('@/lib/mongodb');
         const { ObjectId } = await import('mongodb');
+        if (typeof id !== 'string' || !ObjectId.isValid(id)) return null;
         const db = await getDb();
         return await db.collection('products').findOne({ _id: new ObjectId(id) });
     } catch {
@@ -237,22 +286,30 @@ export async function updateOrderStatusAction(
             return { error: "Forbidden." };
         }
 
-        // Ownership: artisans may only progress orders that contain their own items
+        if (!isOrderStatus(status)) {
+            return { error: "Invalid status." };
+        }
+        const { ObjectId } = await import('mongodb');
+        if (typeof orderId !== 'string' || !ObjectId.isValid(orderId)) {
+            return { error: "Order not found." };
+        }
+
+        // Ownership: artisans may only progress orders made up of their own items
         if (user.role === 'artisan') {
-            const order = await getOrderById(orderId);
-            if (!order) {
+            const existing = await getOrderById(orderId);
+            if (!existing) {
                 return { error: "Order not found." };
             }
-            const items = (order as any).items || [];
-            const hasOwnItem = items.some((item: any) => item.artisanId === user.userId);
-            if (!hasOwnItem) {
-                return { error: "You can only update orders containing your own products." };
+            const check = canArtisanUpdateOrder(existing, user.userId);
+            if (!check.ok) {
+                return { error: check.error };
             }
         }
 
         // Identity in the audit trail is derived server-side — client-provided
         // updatedBy/updatedByRole are ignored by design
-        const order = await updateOrderStatus(orderId, status, user.name || user.email, user.role as any, note);
+        const safeNote = typeof note === 'string' ? note.replace(/[<>]/g, '').slice(0, 200) : undefined;
+        const order = await updateOrderStatus(orderId, status, user.name || user.email, user.role as any, safeNote);
         revalidatePath('/dashboard/orders');
         revalidatePath('/admin');
         revalidatePath(`/dashboard/orders/${orderId}`);

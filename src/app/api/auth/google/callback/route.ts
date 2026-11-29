@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getDb } from '@/lib/mongodb';
-import { signToken } from '@/lib/jwt';
+import { issueToken } from '@/lib/auth-server';
 
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
@@ -99,6 +99,13 @@ export async function GET(req: Request) {
       );
     }
 
+    // Never trust an email Google hasn't verified — it could belong to someone else
+    if (googleUser.verified_email !== true) {
+      return NextResponse.redirect(
+        new URL('/login?error=google-unverified-email', req.url)
+      );
+    }
+
     const db = await getDb();
     const users = db.collection('users');
 
@@ -106,24 +113,29 @@ export async function GET(req: Request) {
     let user: any = await users.findOne({ email: normalizedEmail });
 
     if (user) {
-      await users.updateOne(
-        { _id: user._id },
-        {
-          $set: {
-            emailVerified: true,
-            avatar: googleUser.picture || user.avatar,
-            name: user.name || googleUser.name,
-          },
-        }
-      );
+      const update: Record<string, any> = {
+        $set: {
+          emailVerified: true,
+          avatar: googleUser.picture || user.avatar,
+          name: user.name || googleUser.name,
+        },
+      };
+      if (user.emailVerified === false) {
+        // Pre-account-takeover guard: someone may have registered this email
+        // with their own password before the real owner signed in with Google.
+        // The verified Google owner wins — drop that password and its sessions.
+        update.$set.password = '';
+        update.$set.authProvider = 'google';
+        update.$inc = { tokenVersion: 1 };
+      }
+      await users.updateOne({ _id: user._id }, update);
       user = await users.findOne({ _id: user._id });
     } else {
-      const existingRole = user ? user.role : 'buyer';
       const newUser = {
         email: normalizedEmail,
         password: '',
         name: googleUser.name,
-        role: existingRole || 'buyer',
+        role: 'buyer',
         avatar: googleUser.picture,
         emailVerified: true,
         authProvider: 'google',
@@ -149,15 +161,14 @@ export async function GET(req: Request) {
       );
     }
 
-    const userId = user._id.toString();
-    const jwtToken = signToken({ sub: userId, email: user.email });
+    const jwtToken = issueToken(user);
 
-    const role = user.role || 'buyer';
     // Redirect to login page with google-login=success parameter
     // The login page useEffect will detect this and show user info + role selection
     const redirectUrl = new URL('/login?google-login=success', req.url);
 
     const response = NextResponse.redirect(redirectUrl);
+    response.cookies.set('oauth_state', '', { maxAge: 0, path: '/' });
     
     // Set secure HTTP-only cookie for the JWT token
     response.cookies.set('auth_token', jwtToken, {
@@ -165,22 +176,6 @@ export async function GET(req: Request) {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       maxAge: 7 * 24 * 60 * 60, // 7 days
-      path: '/',
-    });
-
-    // Set user info in httpOnly cookie (token inaccessible to JS, XSS-safe)
-    // Client should read user data from /api/auth/me using the auth_token
-    response.cookies.set('user_info', JSON.stringify({
-      id: userId,
-      email: user.email,
-      name: user.name || '',
-      role: user.role || 'buyer',
-      token: jwtToken,
-    }), {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60,
       path: '/',
     });
 

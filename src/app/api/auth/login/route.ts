@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getDb } from '@/lib/mongodb';
 import { verifyPassword } from '@/lib/password';
-import { signToken } from '@/lib/jwt';
+import { issueToken } from '@/lib/auth-server';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { validateEmail, getClientIp } from '@/lib/validation';
 
@@ -13,16 +13,9 @@ async function logAuth(level: string, message: string, details: string, extra?: 
 }
 
 export async function POST(req: Request) {
-  const origin = req.headers.get('origin') || req.headers.get('referer') || '';
-  const csrfToken = req.headers.get('x-csrf-token') || '';
-
-  // Verify CSRF token for form submissions
-  if (origin && !csrfToken) {
-    return NextResponse.json({ error: 'CSRF token missing' }, { status: 400 });
-  }
-
-  const { email, password } = await req.json();
-  if (!email || !password) return NextResponse.json({ error: 'Missing fields' }, { status: 400 });
+  // Cross-site requests are rejected by the Origin check in middleware.ts
+  const { email, password } = await req.json().catch(() => ({}));
+  if (typeof email !== 'string' || !email || !password) return NextResponse.json({ error: 'Missing fields' }, { status: 400 });
 
   if (!validateEmail(email)) {
     return NextResponse.json({ error: 'Invalid email format' }, { status: 400 });
@@ -77,7 +70,7 @@ export async function POST(req: Request) {
   // Token rotation removed: stateless JWTs with expiry; supports multiple
   // devices and Google/email sessions without invalidating each other
   const userId = user.id || user._id?.toString?.();
-  const token = signToken({ sub: userId, email: user.email });
+  const token = issueToken(user);
 
   const userRole = user.role || 'buyer';
 

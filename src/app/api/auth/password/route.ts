@@ -1,19 +1,20 @@
 import { NextResponse } from 'next/server';
 import { getDb } from '@/lib/mongodb';
 import { hashPassword, verifyPassword } from '@/lib/password';
-import { verifyToken } from '@/lib/jwt';
+import { getRequester, issueToken } from '@/lib/auth-server';
+import { checkRateLimit } from '@/lib/rate-limit';
 import { validatePassword } from '@/lib/password-validation';
 
 export async function POST(req: Request) {
-  const auth = req.headers.get('authorization') || '';
-  const token = auth?.replace('Bearer ', '') || null;
-  if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const requester = await getRequester(req);
+  if (!requester) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const payload = { email: requester.email as string };
 
-  const payload = verifyToken(token);
-  if (!payload?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const rl = await checkRateLimit(`password-change:${requester._id.toString()}`, 5, 600);
+  if (!rl.success) return NextResponse.json({ error: 'Too many attempts. Please try again later.' }, { status: 429 });
 
-  const { currentPassword, newPassword } = await req.json();
-  if (!newPassword) return NextResponse.json({ error: 'New password is required' }, { status: 400 });
+  const { currentPassword, newPassword } = await req.json().catch(() => ({}));
+  if (typeof newPassword !== 'string' || !newPassword) return NextResponse.json({ error: 'New password is required' }, { status: 400 });
 
   const passwordCheck = validatePassword(newPassword);
   if (!passwordCheck.valid) {
@@ -27,16 +28,28 @@ export async function POST(req: Request) {
 
   if (user.password && user.password !== '') {
     if (!currentPassword) return NextResponse.json({ error: 'Current password is required' }, { status: 400 });
-    if (!verifyPassword(currentPassword, user.password)) {
+    if (typeof currentPassword !== 'string' || !verifyPassword(currentPassword, user.password)) {
       return NextResponse.json({ error: 'Current password is incorrect' }, { status: 403 });
     }
   }
 
   const hash = hashPassword(newPassword);
+  // Bump tokenVersion so every other session is signed out
+  const tokenVersion = (user.tokenVersion ?? 0) + 1;
   await users.updateOne(
     { _id: user._id },
-    { $set: { password: hash }, $unset: { authProvider: '' } }
+    { $set: { password: hash, tokenVersion }, $unset: { authProvider: '' } }
   );
 
-  return NextResponse.json({ message: 'Password updated successfully' });
+  // Keep *this* session alive with a fresh token
+  const token = issueToken({ ...user, tokenVersion } as any);
+  const res = NextResponse.json({ message: 'Password updated successfully', token });
+  res.cookies.set('auth_token', token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: 60 * 60 * 24 * 7,
+    path: '/',
+  });
+  return res;
 }
