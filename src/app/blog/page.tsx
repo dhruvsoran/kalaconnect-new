@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: 'Art & Culture Blog',
   description: 'Explore the rich heritage of Indian art — in-depth guides on Madhubani, Warli, Tanjore, Pichwai, Rajasthani miniatures, Indian sculpture, textiles, and more. Expert articles on collecting and supporting Indian artisans.',
   openGraph: {
-    title: 'Art & Culture Blog | KalaConnect',
+    title: 'Art & Culture Blog | कलाConnect',
     description: 'In-depth guides on Indian art traditions — Madhubani, Warli, Tanjore, Pichwai, miniature painting, sculpture, textiles, and collecting.',
     url: 'https://www.kalaconnect.me/blog',
     type: 'website',

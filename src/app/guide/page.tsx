@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'The Complete Guide to Indian Art — History, Styles, Techniques, and How to Collect',
   description: 'Everything you need to know about Indian art — from Madhubani, Warli, Tanjore, Pichwai, and Rajasthani miniatures to Indian sculpture, textiles, traditional materials, authentic collecting tips, and why supporting artisans matters. A comprehensive educational resource for art lovers and collectors.',
   openGraph: {
-    title: 'The Complete Guide to Indian Art | KalaConnect',
+    title: 'The Complete Guide to Indian Art | कलाConnect',
     description: 'A comprehensive guide to Indian art traditions — history, styles, techniques, and how to start collecting authentic handcrafted pieces directly from artisans.',
     url: 'https://www.kalaconnect.me/guide',
     type: 'article',
@@ -76,7 +76,7 @@ const sections = [
   {
     id: 'collecting',
     title: 'How to Start Collecting Indian Art',
-    content: 'Begin by learning about different art forms to discover what resonates with you personally. Research the art form thoroughly before buying — understand its characteristic techniques, materials, and pricing. Look for artist verification and provenance information from reputable platforms. Examine materials and technique for signs of authenticity — natural pigments, confident line work, and traditional compositions. Buy from platforms like KalaConnect that support artisans directly and provide complete provenance. Consider how the piece will fit in your space and build relationships with artists for a deeper collecting experience.',
+    content: 'Begin by learning about different art forms to discover what resonates with you personally. Research the art form thoroughly before buying — understand its characteristic techniques, materials, and pricing. Look for artist verification and provenance information from reputable platforms. Examine materials and technique for signs of authenticity — natural pigments, confident line work, and traditional compositions. Buy from platforms like कलाConnect that support artisans directly and provide complete provenance. Consider how the piece will fit in your space and build relationships with artists for a deeper collecting experience.',
     link: '/blog/how-to-start-art-collection',
   },
   {
@@ -100,7 +100,7 @@ const faqItems = [
   },
   {
     question: 'How do I know if Indian art is authentic?',
-    answer: 'Check for natural pigments (turmeric yellow, indigo blue, soot black), consistent traditional compositions, artist verification from the platform, and fair pricing. Authentic handcrafted pieces take days or weeks to create and should be priced accordingly. Buy from verified artisan marketplaces like KalaConnect that document artist backgrounds and provide complete provenance for every artwork.',
+    answer: 'Check for natural pigments (turmeric yellow, indigo blue, soot black), consistent traditional compositions, artist verification from the platform, and fair pricing. Authentic handcrafted pieces take days or weeks to create and should be priced accordingly. Buy from verified artisan marketplaces like कलाConnect that document artist backgrounds and provide complete provenance for every artwork.',
   },
   {
     question: 'What materials are used in traditional Indian painting?',
@@ -112,7 +112,7 @@ const faqItems = [
   },
   {
     question: 'Where can I buy authentic Indian art online?',
-    answer: 'Platforms like KalaConnect (kalaconnect.me) connect buyers directly with verified Indian artisans, ensuring authentic handcrafted art, fair prices for artists, and complete provenance. Unlike general marketplaces, KalaConnect verifies every artist, documents their training and heritage, and ensures 80-90% of the sale price reaches the maker rather than middlemen.',
+    answer: 'Platforms like कलाConnect (kalaconnect.me) connect buyers directly with verified Indian artisans, ensuring authentic handcrafted art, fair prices for artists, and complete provenance. Unlike general marketplaces, कलाConnect verifies every artist, documents their training and heritage, and ensures 80-90% of the sale price reaches the maker rather than middlemen.',
   },
   {
     question: 'What is the difference between Madhubani and Warli art?',

@@ -31,7 +31,7 @@ export function SiteHeader() {
     const navLinks = [
         { href: "/explore", label: "Explore", icon: <Palette className="h-4 w-4" /> },
         { href: "/blog", label: "Blog", icon: <BookOpen className="h-4 w-4" /> },
-        { href: "/register?role=artisan", label: "Sell on KalaConnect", icon: <Store className="h-4 w-4" /> },
+        { href: "/register?role=artisan", label: "Sell on कलाConnect", icon: <Store className="h-4 w-4" /> },
     ];
 
     return (

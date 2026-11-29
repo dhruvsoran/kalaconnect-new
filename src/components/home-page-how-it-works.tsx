@@ -19,7 +19,7 @@ const steps = [
     step: '02',
     title: 'Connect & Purchase',
     description: 'Learn the artisan\'s story, understand the art form, and complete your secure purchase with confidence knowing your money goes directly to the maker.',
-    detail: 'Unlike traditional marketplaces where middlemen take most of the profit, KalaConnect ensures that 80-90% of your payment reaches the artisan. We verify every artist on our platform, document their training and heritage, and provide complete provenance for every artwork sold. Your purchase directly supports a traditional craft family and helps preserve India\'s artistic heritage.',
+    detail: 'Unlike traditional marketplaces where middlemen take most of the profit, कलाConnect ensures that 80-90% of your payment reaches the artisan. We verify every artist on our platform, document their training and heritage, and provide complete provenance for every artwork sold. Your purchase directly supports a traditional craft family and helps preserve India\'s artistic heritage.',
     icon: <Heart className="h-8 w-8" />,
     color: 'from-primary to-haldi',
   },
@@ -43,7 +43,7 @@ export function HowItWorks() {
             How It <span className="text-gradient">Works</span>
           </h2>
           <p className="mt-4 max-w-2xl mx-auto text-muted-foreground text-lg">
-            KalaConnect connects you directly with India&apos;s finest traditional artisans. Here is how the process works — from discovering authentic Indian art to receiving it at your doorstep.
+            कलाConnect connects you directly with India&apos;s finest traditional artisans. Here is how the process works — from discovering authentic Indian art to receiving it at your doorstep.
           </p>
         </FadeIn>
 

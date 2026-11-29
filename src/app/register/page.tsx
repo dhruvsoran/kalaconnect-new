@@ -86,7 +86,7 @@ function RegisterForm() {
         window.dispatchEvent(new Event('auth-change'));
         toast({
           title: 'Account created!',
-          description: 'Welcome to KalaConnect. Please check your email to verify your account.',
+          description: 'Welcome to कलाConnect. Please check your email to verify your account.',
         });
         router.push(json.user?.role === 'artisan' ? '/dashboard' : '/explore');
         return;

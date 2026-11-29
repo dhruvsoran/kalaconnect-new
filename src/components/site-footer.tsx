@@ -16,7 +16,7 @@ export function SiteFooter() {
                         <ul className="space-y-2 text-sm text-muted-foreground">
                             <li><Link href="/explore" className="hover:text-foreground transition-colors">Explore Art</Link></li>
                             <li><Link href="/blog" className="hover:text-foreground transition-colors">Art &amp; Culture Blog</Link></li>
-                            <li><Link href="/register?role=artisan" className="hover:text-foreground transition-colors">Sell on KalaConnect</Link></li>
+                            <li><Link href="/register?role=artisan" className="hover:text-foreground transition-colors">Sell on कलाConnect</Link></li>
                         </ul>
                     </div>
                     <div>

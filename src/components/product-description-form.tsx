@@ -299,7 +299,7 @@ export function ProductDescriptionForm({ product }: ProductDescriptionFormProps)
                 <Info className="h-4 w-4" />
                 <AlertTitle>Heads Up!</AlertTitle>
                 <AlertDescription>
-                  KalaConnect applies a 2.5% transaction fee on the final sale price. Please price your items accordingly.
+                  कलाConnect applies a 2.5% transaction fee on the final sale price. Please price your items accordingly.
                 </AlertDescription>
               </Alert>
               <FormField control={form.control} name="productRegion" render={({ field }) => (

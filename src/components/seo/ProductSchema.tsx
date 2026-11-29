@@ -44,7 +44,7 @@ export function ProductSchema({
     availability,
     seller: {
       '@type': 'Organization',
-      name: 'KalaConnect',
+      name: 'कलाConnect',
     },
   } : undefined;
 

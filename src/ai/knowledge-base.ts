@@ -10,7 +10,7 @@ const KNOWLEDGE_BASE = [
     id: 'artisan-onboarding',
     title: 'Artisan Onboarding & Verification',
     category: 'artisan',
-    content: `To sell on KalaConnect, artisans must register at /register?role=artisan. The process: 1) Sign up with email/password or Google. 2) Complete email verification (link sent to inbox). 3) Profile is reviewed for authenticity — we verify the artisan's identity, training, community origin, and artistic lineage. 4) Once approved, you can upload products from your dashboard. Required: clear product photos, accurate descriptions, pricing, and stock. We document each artisan's background, techniques, and heritage for buyer transparency.`,
+    content: `To sell on कलाConnect, artisans must register at /register?role=artisan. The process: 1) Sign up with email/password or Google. 2) Complete email verification (link sent to inbox). 3) Profile is reviewed for authenticity — we verify the artisan's identity, training, community origin, and artistic lineage. 4) Once approved, you can upload products from your dashboard. Required: clear product photos, accurate descriptions, pricing, and stock. We document each artisan's background, techniques, and heritage for buyer transparency.`,
     tags: ['onboarding', 'verification', 'registration', 'approval', 'profile']
   },
   {
@@ -31,14 +31,14 @@ const KNOWLEDGE_BASE = [
     id: 'payments-fees',
     title: 'Payments & Platform Fees',
     category: 'artisan',
-    content: `All orders are Cash on Delivery (COD). KalaConnect collects the payment from the buyer on delivery and transfers your share (80-90% of sale price) to your registered bank account within 7-10 business days after delivery confirmation. Platform fee is 10-20% depending on the art category. No upfront listing fees. Payouts require verified bank account details in your Profile.`,
+    content: `All orders are Cash on Delivery (COD). कलाConnect collects the payment from the buyer on delivery and transfers your share (80-90% of sale price) to your registered bank account within 7-10 business days after delivery confirmation. Platform fee is 10-20% depending on the art category. No upfront listing fees. Payouts require verified bank account details in your Profile.`,
     tags: ['payments', 'fees', 'cod', 'payout', 'bank', 'commission']
   },
   {
     id: 'marketing-tools',
     title: 'Marketing & Promotion Tools',
     category: 'artisan',
-    content: `KalaConnect provides built-in marketing tools: 1) AI Marketing Content Generator (Dashboard → Marketing) creates social media posts, email campaigns, and product stories tailored to your art. 2) Featured Products carousel on homepage (curated by team). 3) Artisan profile pages with your story, heritage, and techniques. 4) Blog features for artisan spotlights. 5) SEO-optimized product pages with schema markup. You can share product links directly on WhatsApp, Instagram, Facebook.`,
+    content: `कलाConnect provides built-in marketing tools: 1) AI Marketing Content Generator (Dashboard → Marketing) creates social media posts, email campaigns, and product stories tailored to your art. 2) Featured Products carousel on homepage (curated by team). 3) Artisan profile pages with your story, heritage, and techniques. 4) Blog features for artisan spotlights. 5) SEO-optimized product pages with schema markup. You can share product links directly on WhatsApp, Instagram, Facebook.`,
     tags: ['marketing', 'ai', 'social media', 'promotion', 'seo', 'blog', 'features']
   },
   {
@@ -59,19 +59,19 @@ const KNOWLEDGE_BASE = [
     id: 'support-policies',
     title: 'Support, Disputes & Policies',
     category: 'general',
-    content: `Contact: /contact page or email support@kalaconnect.me. Disputes: Raise via order tracking page. KalaConnect mediates between buyer and artisan. Refunds for: damaged in transit, not as described, non-delivery. Artisan penalties for: fake products, repeated cancellations, policy violations. Terms: /terms, Privacy: /privacy, Cookies: /cookies.`,
+    content: `Contact: /contact page or email support@kalaconnect.me. Disputes: Raise via order tracking page. कलाConnect mediates between buyer and artisan. Refunds for: damaged in transit, not as described, non-delivery. Artisan penalties for: fake products, repeated cancellations, policy violations. Terms: /terms, Privacy: /privacy, Cookies: /cookies.`,
     tags: ['support', 'contact', 'disputes', 'refunds', 'penalties', 'terms', 'privacy']
   },
   {
     id: 'ai-features',
     title: 'AI Features for Artisans',
     category: 'artisan',
-    content: `1) Product Description Generator: Upload image + fill culture/technique/materials → AI writes a compelling description (optional, you can write your own). 2) Marketing Content Generator: Creates Instagram captions, Facebook posts, email newsletters, WhatsApp messages tailored to your product and art form. 3) Chatbot Assistant: This chat — answers questions about KalaConnect policies, setup, marketing, orders, payments. 4) All AI features are free for verified artisans.`,
+    content: `1) Product Description Generator: Upload image + fill culture/technique/materials → AI writes a compelling description (optional, you can write your own). 2) Marketing Content Generator: Creates Instagram captions, Facebook posts, email newsletters, WhatsApp messages tailored to your product and art form. 3) Chatbot Assistant: This chat — answers questions about कलाConnect policies, setup, marketing, orders, payments. 4) All AI features are free for verified artisans.`,
     tags: ['ai', 'description', 'marketing', 'chatbot', 'generator', 'features']
   },
   {
     id: 'art-forms-guide',
-    title: 'Indian Art Forms on KalaConnect',
+    title: 'Indian Art Forms on कलाConnect',
     category: 'general',
     content: `Major art forms: Madhubani (Bihar) — intricate line drawings with natural pigments; Warli (Maharashtra) — tribal geometric wall art; Tanjore (Tamil Nadu) — gold-leaf paintings on wood; Pichwai (Rajasthan) — devotional cloth paintings of Krishna; Rajasthani Miniatures — detailed court paintings; Banarasi Silk (UP) — brocade weaving; Kanchipuram (Tamil Nadu) — silk sarees with zari; Terracotta & Bronze sculptures; Dhokra metal casting; Blue Pottery (Jaipur). Each has dedicated artisan communities.`,
     tags: ['artforms', 'madhubani', 'warli', 'tanjore', 'pichwai', 'miniatures', 'textiles', 'sculpture']
