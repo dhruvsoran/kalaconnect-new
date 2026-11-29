@@ -23,7 +23,7 @@ export function FeaturedProducts({ initialProducts = [] }: { initialProducts?: P
   const featuredProducts = initialProducts;
 
   return (
-    <section className="py-16 md:py-24 bg-card/50">
+    <section className="py-16 md:py-24 aurora">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <FadeIn direction="up" className="text-center mb-12">
           <Badge variant="outline" className="mb-4">Curated For You</Badge>
@@ -72,7 +72,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
   return (
     <div>
       <FadeIn direction="up" delay={index * 0.05}>
-        <Card className="overflow-hidden group h-full">
+        <Card className="overflow-hidden group h-full glass card-lift">
           <div className="relative aspect-square overflow-hidden">
             <Image
               src={product.image}

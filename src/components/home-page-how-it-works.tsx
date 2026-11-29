@@ -48,11 +48,11 @@ export function HowItWorks() {
         <div className="grid md:grid-cols-3 gap-8 md:gap-12">
           {steps.map((item, i) => (
             <div key={i} className="relative reveal">
-              <Card className="text-center p-6 h-full border-2 hover:border-primary/50 transition-all duration-300">
-                <div className={`inline-flex p-4 rounded-2xl bg-gradient-to-br ${item.color} text-white mb-4`}>
+              <Card className="group text-center p-6 h-full glass card-lift glow-ring">
+                <div className={`float-on-hover inline-flex p-4 rounded-2xl bg-gradient-to-br ${item.color} text-white mb-4 shadow-lg shadow-primary/20`}>
                   {item.icon}
                 </div>
-                <div className="text-6xl font-bold font-headline text-muted/50 mb-2">{item.step}</div>
+                <div className="text-6xl font-bold font-headline text-gradient opacity-30 mb-2">{item.step}</div>
                 <h3 className="text-xl font-bold font-headline mb-3">{item.title}</h3>
                 <p className="text-muted-foreground mb-3">{item.description}</p>
                 <p className="text-muted-foreground text-sm leading-relaxed">{item.detail}</p>

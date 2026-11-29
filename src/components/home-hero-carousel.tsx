@@ -24,7 +24,7 @@ export function HeroCarousel() {
             src={image.src}
             alt=""
             fill
-            className="object-cover"
+            className="object-cover ken-burns"
             priority={index === 0}
             loading={index === 0 ? undefined : 'lazy'}
             fetchPriority={index === 0 ? 'high' : 'low'}

@@ -20,9 +20,9 @@ export function BuyersArtisans() {
         <div className="grid md:grid-cols-2 gap-8">
           {/* For Buyers */}
           <FadeIn direction="left">
-            <Card className="h-full border-2 border-primary/20">
+            <Card className="group h-full glass card-lift glow-ring">
               <CardHeader>
-                <div className="inline-flex p-3 rounded-xl bg-neel/10 mb-2">
+                <div className="float-on-hover inline-flex w-fit p-3 rounded-xl bg-neel/10 mb-2">
                   <Eye className="h-6 w-6 text-neel" />
                 </div>
                 <CardTitle className="font-headline text-2xl">For Art Buyers</CardTitle>
@@ -37,7 +37,7 @@ export function BuyersArtisans() {
                   'AI-powered recommendations based on your taste',
                 ].map((item, i) => (
                   <div key={i} className="flex items-start gap-3">
-                    <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 shrink-0" />
+                    <CheckCircle className="h-5 w-5 text-primary mt-0.5 shrink-0" />
                     <span className="text-muted-foreground">{item}</span>
                   </div>
                 ))}
@@ -55,10 +55,10 @@ export function BuyersArtisans() {
 
           {/* For Artisans */}
           <FadeIn direction="right">
-            <Card className="h-full border-2 border-primary/20">
+            <Card className="group h-full glass card-lift glow-ring">
               <CardHeader>
-                <div className="inline-flex p-3 rounded-xl bg-amber-500/10 mb-2">
-                  <Palette className="h-6 w-6 text-amber-500" />
+                <div className="float-on-hover inline-flex w-fit p-3 rounded-xl bg-haldi/15 mb-2">
+                  <Palette className="h-6 w-6 text-primary" />
                 </div>
                 <CardTitle className="font-headline text-2xl">For Artisans</CardTitle>
               </CardHeader>
@@ -72,7 +72,7 @@ export function BuyersArtisans() {
                   'Direct connection with art lovers worldwide',
                 ].map((item, i) => (
                   <div key={i} className="flex items-start gap-3">
-                    <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 shrink-0" />
+                    <CheckCircle className="h-5 w-5 text-primary mt-0.5 shrink-0" />
                     <span className="text-muted-foreground">{item}</span>
                   </div>
                 ))}

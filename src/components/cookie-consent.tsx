@@ -73,7 +73,7 @@ export default function CookieConsent() {
   return (
     <div
       id="cookie-consent"
-      className="fixed inset-x-2 bottom-2 z-50 flex flex-col gap-2 rounded-lg border bg-card p-3 shadow-lg sm:inset-x-4 sm:bottom-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-4"
+      className="glass fixed inset-x-2 bottom-2 z-50 flex flex-col gap-2 rounded-xl p-3 shadow-lg sm:inset-x-4 sm:bottom-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-4"
       role="dialog"
       aria-label="Cookie Consent"
       aria-describedby="cookie-consent-description"

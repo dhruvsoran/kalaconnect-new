@@ -2,13 +2,12 @@ import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /*
- * Scroll-reveal helpers with zero JavaScript.
+ * Scroll-reveal helpers (server components, no framer-motion).
  *
- * These used to be framer-motion components: ~125 KB of JS that started every
- * section at opacity 0 until React hydrated, which hurt LCP, TBT and CLS.
- * Now they render a plain <div> with the `.reveal` class; the animation is a
- * CSS scroll-driven animation (see globals.css). Browsers without support,
- * and users who prefer reduced motion, simply see the content immediately.
+ * They render a plain <div class="reveal">. <ScrollReveal/> in the root layout
+ * fades these in as they enter the viewport, but only for elements that start
+ * below the fold — above-the-fold content is never hidden, so it paints
+ * immediately. Without JS (or with reduced motion) everything is just visible.
  */
 
 type FadeInDirection = "up" | "down" | "left" | "right" | "none";
@@ -58,9 +57,9 @@ interface StaggerChildrenProps {
   distance?: number;
 }
 
-/** Each child reveals as it scrolls into view, which already reads as a stagger. */
+/** Children (StaggerItem) reveal one after another as the group scrolls in. */
 export function StaggerChildren({ children, className }: StaggerChildrenProps) {
-  return <div className={className}>{children}</div>;
+  return <div className={className} data-stagger="">{children}</div>;
 }
 
 interface StaggerItemProps extends HTMLAttributes<HTMLDivElement> {

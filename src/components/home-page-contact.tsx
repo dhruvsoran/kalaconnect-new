@@ -81,7 +81,7 @@ export function ContactSection() {
           </FadeIn>
 
           <FadeIn direction="right">
-            <Card>
+            <Card className="glass">
               <CardContent className="p-6">
                 {contactSuccess ? (
                   <div className="text-center py-12">

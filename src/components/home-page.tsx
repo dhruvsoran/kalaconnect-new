@@ -27,11 +27,13 @@ export function HomePage({ stats, featured }: { stats: HomeStats; featured: Feat
       {/* Hero Section */}
       <section className="relative min-h-[80vh] sm:min-h-[90vh] flex items-center justify-center text-center text-white overflow-hidden">
         <HeroCarousel />
+        {/* faint jaali lattice over the photo */}
+        <div className="jaali pointer-events-none absolute inset-0 -z-[5] opacity-[0.07]" aria-hidden="true" />
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="max-w-4xl mx-auto">
             <div className="mb-6 hero-rise">
-              <Badge variant="secondary" className="bg-white/10 text-white border-white/20 px-4 py-1.5 text-sm backdrop-blur-sm">
+              <Badge variant="secondary" className="glass-hero text-white px-4 py-1.5 text-sm shadow-lg">
                 <Sparkles className="h-4 w-4 mr-2 text-amber-400" />
                 AI-Powered Artisan Marketplace
               </Badge>
@@ -52,7 +54,7 @@ export function HomePage({ stats, featured }: { stats: HomeStats; featured: Feat
 
             <div className="mt-10 flex flex-col sm:flex-row justify-center items-center gap-4 hero-rise" style={{ animationDelay: '0.15s' }}>
               <div className="transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]">
-                <Button size="lg" asChild className="w-full sm:w-auto text-lg px-8 py-6 bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg">
+                <Button size="lg" asChild className="btn-shine w-full sm:w-auto text-lg px-8 py-6 bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/40">
                   <Link href="/explore">
                     Explore Artworks
                     <ArrowRight className="ml-2 h-5 w-5" />
@@ -60,7 +62,7 @@ export function HomePage({ stats, featured }: { stats: HomeStats; featured: Feat
                 </Button>
               </div>
               <div className="transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]">
-                <Button size="lg" variant="outline" asChild className="w-full sm:w-auto text-lg px-8 py-6 bg-transparent border-white/40 text-white hover:bg-white/10 hover:text-white">
+                <Button size="lg" variant="outline" asChild className="glass-hero w-full sm:w-auto text-lg px-8 py-6 text-white hover:bg-white/20 hover:text-white">
                   <Link href="/register?role=artisan">Start Selling</Link>
                 </Button>
               </div>
@@ -73,7 +75,7 @@ export function HomePage({ stats, featured }: { stats: HomeStats; featured: Feat
                 { icon: <Heart className="h-4 w-4" />, text: '100% Handmade' },
                 { icon: <Globe className="h-4 w-4" />, text: 'Global Reach' },
               ].map((item, i) => (
-                <div key={i} className="flex items-center gap-2">
+                <div key={i} className="glass-hero flex items-center gap-2 rounded-full px-3 py-1.5">
                   <span className="text-haldi">{item.icon}</span>
                   <span>{item.text}</span>
                 </div>
@@ -91,7 +93,7 @@ export function HomePage({ stats, featured }: { stats: HomeStats; featured: Feat
 
       {/* Stats Bar */}
       {showStats && (
-      <section className="py-6 bg-card border-y">
+      <section className="py-6 aurora border-y border-border/60">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             {[

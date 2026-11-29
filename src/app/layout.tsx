@@ -5,6 +5,7 @@ import { Providers } from '@/components/providers';
 import { OrganizationSchema } from '@/components/seo/OrganizationSchema';
 import { WebSiteSchema } from '@/components/seo/WebSiteSchema';
 import { GoogleAnalytics } from '@/components/google-analytics';
+import { ScrollReveal } from '@/components/scroll-reveal';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
 const ptSans = PT_Sans({
@@ -107,6 +108,7 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased min-h-screen relative">
         <GoogleAnalytics />
+        <ScrollReveal />
         <OrganizationSchema />
         <WebSiteSchema />
         <Providers>{children}</Providers>

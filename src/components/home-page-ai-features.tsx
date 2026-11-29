@@ -16,7 +16,7 @@ const features = [
 
 export function AIFeatures() {
   return (
-    <section className="py-16 md:py-24 bg-gradient-to-br from-primary/5 via-background to-haldi/5">
+    <section className="py-16 md:py-24 aurora">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <FadeIn direction="up" className="text-center mb-12">
           <Badge variant="outline" className="mb-4">
@@ -34,10 +34,10 @@ export function AIFeatures() {
         <StaggerChildren className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" staggerDelay={0.08}>
           {features.map((feat, i) => (
             <StaggerItem key={i}>
-              <div className="transition-transform duration-300 hover:-translate-y-1.5">
-                <Card className="h-full">
+              <div className="h-full">
+                <Card className="group h-full glass card-lift">
                   <CardContent className="p-6">
-                    <div className={`inline-flex p-3 rounded-xl ${feat.color} mb-4`}>
+                    <div className={`float-on-hover inline-flex p-3 rounded-xl ${feat.color} mb-4`}>
                       {feat.icon}
                     </div>
                     <h3 className="font-bold font-headline text-lg mb-2">{feat.title}</h3>
