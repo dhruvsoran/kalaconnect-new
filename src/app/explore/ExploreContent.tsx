@@ -31,7 +31,6 @@ import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { motion } from 'framer-motion';
 import { FadeIn, StaggerChildren, StaggerItem } from '@/components/motion-wrapper';
-import { ProductSchema } from '@/components/seo/ProductSchema';
 import { TTSButton } from '@/components/ui/tts-button';
 
 type Product = {
@@ -402,16 +401,8 @@ const ProductCard = memo(function ProductCard({ product }: { product: Product })
 
   return (
     <div>
-      <ProductSchema
-        name={product.name}
-        description={product.description}
-        image={product.image}
-        price={product.price}
-        brand={product.artisanName}
-        sku={product.id}
-      />
       <motion.div whileHover={{ y: -8, scale: 1.02 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
-        <Card className="overflow-hidden flex flex-col group transition-all duration-300" itemScope itemType="https://schema.org/Product">
+        <Card className="overflow-hidden flex flex-col group transition-all duration-300">
         <CardHeader className="p-0 relative">
           <div className="absolute top-2 right-2 z-10 flex gap-2">
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.85 }}>
@@ -431,7 +422,7 @@ const ProductCard = memo(function ProductCard({ product }: { product: Product })
               width={800}
               height={800}
               className="aspect-square object-cover w-full group-hover:scale-105 transition-transform duration-300"
-              itemProp="image"
+             
               sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
               quality={75}
             />
@@ -440,19 +431,19 @@ const ProductCard = memo(function ProductCard({ product }: { product: Product })
         <CardContent className="p-4 flex-grow space-y-2">
           <div className="flex items-center justify-between">
             <Link href={`/product/${product.id}`} className="hover:underline">
-              <h3 itemProp="name" className="font-bold text-lg font-headline truncate">{product.name}</h3>
+              <h3 className="font-bold text-lg font-headline truncate">{product.name}</h3>
             </Link>
-            <Badge variant="secondary" className="text-[10px] h-5 shrink-0" itemProp="offers" itemScope itemType="https://schema.org/Offer">
-              <span itemProp="priceCurrency" content="INR" />₹<span itemProp="price">{product.price}</span>
+            <Badge variant="secondary" className="text-[10px] h-5 shrink-0">
+              <span content="INR" />₹<span>{product.price}</span>
             </Badge>
           </div>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Avatar className="h-5 w-5">
               <AvatarFallback>A</AvatarFallback>
             </Avatar>
-            <span itemProp="brand" itemScope itemType="https://schema.org/Brand">by <span itemProp="name">{product.artisanName}</span></span>
+            <span>by <span>{product.artisanName}</span></span>
           </div>
-          <p itemProp="description" className="text-sm text-muted-foreground line-clamp-2">{product.description}</p>
+          <p className="text-sm text-muted-foreground line-clamp-2">{product.description}</p>
           <div className="flex items-center gap-4 text-xs font-medium text-muted-foreground pt-2">
             <span className="flex items-center gap-1"><Heart className="h-3 w-3 fill-red-500 text-red-500" /> {likes}</span>
             <Dialog>

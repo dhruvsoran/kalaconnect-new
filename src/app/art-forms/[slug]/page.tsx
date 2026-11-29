@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `${art.title} — History, Techniques & Cultural Significance`,
     description: art.description,
     openGraph: {
-      title: `${art.title} | कलाConnect`,
+      title: `${art.title} | KalaConnect`,
       description: art.description,
       url: `https://www.kalaconnect.me/art-forms/${slug}`,
       type: 'article',

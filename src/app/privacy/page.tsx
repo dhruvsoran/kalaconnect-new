@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: 'Privacy Policy',
   description: 'Privacy Policy for कलाConnect (KalaConnect) Indian Art Marketplace. Learn how we collect, use, and protect your personal data when you browse, buy, or sell on our platform.',
   openGraph: {
-    title: 'Privacy Policy | कलाConnect',
+    title: 'Privacy Policy | KalaConnect',
     description: 'Privacy Policy for कलाConnect Indian Art Marketplace',
     url: 'https://www.kalaconnect.me/privacy',
     type: 'website',

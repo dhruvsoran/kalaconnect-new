@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'Indian Art Forms — Complete Guide to Traditional Art Styles',
   description: 'Explore India\'s rich artistic heritage through detailed guides on Madhubani, Warli, Tanjore, Pichwai, Kalamkari, Rajasthani Miniatures, and more. Learn about origins, techniques, materials, and cultural significance.',
   openGraph: {
-    title: 'Indian Art Forms | कलाConnect',
+    title: 'Indian Art Forms | KalaConnect',
     description: 'Discover India\'s traditional art forms — Madhubani, Warli, Tanjore, Pichwai, Kalamkari, and Rajasthani Miniatures. Learn about their history, techniques, and cultural significance.',
     url: 'https://www.kalaconnect.me/art-forms',
     type: 'website',

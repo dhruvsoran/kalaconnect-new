@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'The Complete Guide to Indian Art — History, Styles, Techniques, and How to Collect',
   description: 'Everything you need to know about Indian art — from Madhubani, Warli, Tanjore, Pichwai, and Rajasthani miniatures to Indian sculpture, textiles, traditional materials, authentic collecting tips, and why supporting artisans matters. A comprehensive educational resource for art lovers and collectors.',
   openGraph: {
-    title: 'The Complete Guide to Indian Art | कलाConnect',
+    title: 'The Complete Guide to Indian Art | KalaConnect',
     description: 'A comprehensive guide to Indian art traditions — history, styles, techniques, and how to start collecting authentic handcrafted pieces directly from artisans.',
     url: 'https://www.kalaconnect.me/guide',
     type: 'article',

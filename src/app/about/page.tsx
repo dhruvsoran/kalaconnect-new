@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'About Us',
   description: 'Learn about कलाConnect (KalaConnect) — our mission to connect Indian artisans with art lovers worldwide through a trusted digital marketplace. Fair trade, authentic handcrafted art, cultural preservation.',
   openGraph: {
-    title: 'About कलाConnect | Indian Art Marketplace',
+    title: 'About KalaConnect | Indian Art Marketplace',
     description: 'KalaConnect bridges the gap between India\'s talented artisans and art lovers worldwide. Fair prices, authentic handcrafted art, cultural preservation.',
     url: 'https://www.kalaconnect.me/about',
     type: 'website',

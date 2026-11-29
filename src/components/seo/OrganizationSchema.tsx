@@ -3,9 +3,11 @@ import { JsonLd } from './JsonLd';
 export function OrganizationSchema() {
   const data = {
     '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: 'कलाConnect',
-    alternateName: 'KalaConnect',
+    // OnlineStore (an Organization subtype) fits an online marketplace better
+    // than LocalBusiness, which Google reserves for places customers visit
+    '@type': 'OnlineStore',
+    name: 'KalaConnect',
+    alternateName: 'कलाConnect',
     url: 'https://www.kalaconnect.me',
     logo: 'https://www.kalaconnect.me/logo.png',
     description: 'AI-powered digital marketplace connecting Indian artisans directly with art lovers worldwide. Discover authentic handcrafted paintings, sculptures, and traditional crafts.',
@@ -22,11 +24,9 @@ export function OrganizationSchema() {
       contactType: 'customer service',
       availableLanguage: ['English', 'Hindi'],
     },
-    sameAs: [
-      'https://instagram.com/kalaconnect',
-      'https://facebook.com/kalaconnect',
-      'https://twitter.com/kalaconnect',
-    ],
+    // Add real profile URLs here once they exist (Instagram, LinkedIn, YouTube…).
+    // Listing handles you don't own confuses Google's knowledge panel.
+    sameAs: [] as string[],
   };
 
   return <JsonLd data={data} />;

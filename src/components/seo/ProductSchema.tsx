@@ -44,7 +44,7 @@ export function ProductSchema({
     availability,
     seller: {
       '@type': 'Organization',
-      name: 'कलाConnect',
+      name: 'KalaConnect',
     },
   } : undefined;
 
@@ -74,6 +74,7 @@ export function ProductSchema({
     image,
     sku: sku || name.toLowerCase().replace(/\s+/g, '-'),
   };
+  if (url) data.url = url;
 
   if (brand) data.brand = { '@type': 'Brand', name: brand };
   if (offers) data.offers = offers;

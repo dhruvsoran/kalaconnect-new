@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Join कलाConnect — Register as Buyer or Artisan',
+  title: 'Join KalaConnect — Register as Buyer or Artisan',
   description: 'Create your free account on कलाConnect. Join as a buyer to discover authentic Indian art, or as an artisan to sell your handcrafted creations worldwide.',
   openGraph: {
-    title: 'Join कलाConnect — Register',
+    title: 'Join KalaConnect — Register',
     description: 'Create your free account to buy or sell authentic Indian art.',
     url: 'https://www.kalaconnect.me/register',
     type: 'website',

@@ -7,6 +7,7 @@ import { ObjectId } from 'mongodb';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { ProductSchema } from '@/components/seo/ProductSchema';
+import { BreadcrumbSchema } from '@/components/seo/BreadcrumbSchema';
 import { ProductDetailClient } from './ProductDetailClient';
 import { withImageUrls } from '@/lib/product-images';
 
@@ -93,6 +94,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         availability={typeof product.stock === 'number' && product.stock <= 0 ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock'}
         brand={product.artisanName}
         sku={product._id}
+        url={`${SITE_URL}/product/${product._id}`}
+      />
+      <BreadcrumbSchema
+        items={[
+          { name: 'Home', url: SITE_URL },
+          { name: 'Explore', url: `${SITE_URL}/explore` },
+          { name: product.name, url: `${SITE_URL}/product/${product._id}` },
+        ]}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
