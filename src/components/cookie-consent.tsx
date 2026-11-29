@@ -9,14 +9,11 @@ const GA_ID = 'G-69SMPF6Z3D';
 function updateConsent(consent: boolean) {
   if (typeof window === 'undefined') return;
   
-  // @ts-ignore
-  window.dataLayer = window.dataLayer || [];
-  // @ts-ignore
-  function gtag(...args: any[]) {
-    // @ts-ignore
-    window.dataLayer.push(args);
-  }
-  
+  const w = window as any;
+  w.dataLayer = w.dataLayer || [];
+  // gtag only understands real `arguments` objects, not plain arrays
+  const gtag: (...args: any[]) => void = w.gtag || function () { w.dataLayer.push(arguments); };
+
   if (consent) {
     gtag('consent', 'update', {
       ad_storage: 'granted',
@@ -35,8 +32,12 @@ function updateConsent(consent: boolean) {
 }
 
 export default function CookieConsent() {
+  // Rendered on the server so it paints with the page (instead of popping in
+  // a second later and becoming the page's "largest contentful paint").
+  // Returning visitors never see it: an inline script in the layout adds
+  // `cc-done` to <html> before paint, and CSS hides the banner.
   const [accepted, setAccepted] = useState<boolean | null>(null);
-  const [showBanner, setShowBanner] = useState(false);
+  const [showBanner, setShowBanner] = useState(true);
 
   useEffect(() => {
     const stored = typeof window !== 'undefined' ? localStorage.getItem('cookiesAccepted') : null;
@@ -46,9 +47,6 @@ export default function CookieConsent() {
     } else if (stored === 'false') {
       setAccepted(false);
       updateConsent(false);
-    } else {
-      // No choice made yet - show banner after a short delay
-      setTimeout(() => setShowBanner(true), 1000);
     }
   }, []);
 
@@ -73,29 +71,30 @@ export default function CookieConsent() {
   if (!showBanner || accepted !== null) return null;
 
   return (
-    <div 
-      className="fixed bottom-4 left-4 right-4 z-50 flex items-center justify-between gap-4 rounded-lg bg-card p-4 shadow-lg border"
+    <div
+      id="cookie-consent"
+      className="fixed inset-x-2 bottom-2 z-50 flex flex-col gap-2 rounded-lg border bg-card p-3 shadow-lg sm:inset-x-4 sm:bottom-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-4"
       role="dialog"
       aria-label="Cookie Consent"
       aria-describedby="cookie-consent-description"
     >
-      <div className="flex-1 text-sm" id="cookie-consent-description">
-        We use cookies to enhance your experience, serve personalized ads through Google AdSense, and analyze site traffic. By clicking &quot;Accept&quot;, you consent to our use of cookies. Read our{' '}
-        <Link href="/privacy" className="underline hover:text-primary">Privacy Policy</Link> and{' '}
-        <Link href="/cookies" className="underline hover:text-primary">Cookie Policy</Link>.
-      </div>
-      <div className="flex gap-2 shrink-0">
-        <button 
+      <p className="text-xs sm:text-sm" id="cookie-consent-description">
+        We use cookies for analytics and ads.{' '}
+        <Link href="/privacy" className="underline hover:text-primary">Privacy</Link> ·{' '}
+        <Link href="/cookies" className="underline hover:text-primary">Cookie Policy</Link>
+      </p>
+      <div className="flex gap-2 shrink-0 self-end sm:self-auto">
+        <button
           type="button"
-          onClick={decline} 
-          className="px-3 py-2 rounded border hover:bg-muted transition-colors text-sm"
+          onClick={decline}
+          className="px-3 py-1.5 rounded border hover:bg-muted transition-colors text-sm"
         >
           Decline
         </button>
-        <button 
+        <button
           type="button"
-          onClick={accept} 
-          className="px-3 py-2 rounded bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm font-medium"
+          onClick={accept}
+          className="px-3 py-1.5 rounded bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm font-medium"
         >
           Accept
         </button>

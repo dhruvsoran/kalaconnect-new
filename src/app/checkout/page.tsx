@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { motion } from "framer-motion";
 import { FadeIn } from "@/components/motion-wrapper";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -278,15 +277,11 @@ export default function CheckoutPage() {
                             </div>
                         </CardContent>
                         <CardFooter className="flex-col gap-4">
-                            <motion.div
-                                whileHover={{ scale: 1.02, boxShadow: "0 0 30px rgba(59,130,246,0.3)" }}
-                                whileTap={{ scale: 0.98 }}
-                                className="w-full"
-                            >
+                            <div className="w-full transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]">
                                 <Button onClick={form.handleSubmit(onSubmit)} size="lg" className="w-full">
                                     Place Order (Simulated)
                                 </Button>
-                            </motion.div>
+                            </div>
                             <p className="text-xs text-muted-foreground text-center">
                                 By placing this order, you agree to our Terms of Service.
                             </p>

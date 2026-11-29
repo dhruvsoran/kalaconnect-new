@@ -4,7 +4,6 @@
 import Link from 'next/link';
 import { ProductThumb } from '@/components/product-thumb';
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import { FadeIn } from '@/components/motion-wrapper';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -63,13 +62,9 @@ export default function OrderConfirmationPage() {
       <FadeIn direction="up">
         <Card className="w-full max-w-2xl text-center">
           <CardHeader className="items-center">
-            <motion.div
-              initial={{ scale: 0, rotate: -180 }}
-              animate={{ scale: 1, rotate: 0 }}
-              transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.2 }}
-            >
+            <div className="reveal">
               <CheckCircle2 className="h-16 w-16 text-green-500 mb-4" />
-            </motion.div>
+            </div>
             <CardTitle className="text-3xl font-headline">Thank You for Your Order!</CardTitle>
             <CardDescription className="pt-2">
               Your order has been placed successfully. Pay cash on delivery.
@@ -149,16 +144,16 @@ export default function OrderConfirmationPage() {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <motion.div whileHover={{ scale: 1.05 }}>
+              <div className="transition-transform duration-200 hover:scale-[1.03]">
                 <Button asChild>
                   <Link href="/explore"><ShoppingCart className="mr-2 h-4 w-4" />Continue Shopping</Link>
                 </Button>
-              </motion.div>
-              <motion.div whileHover={{ scale: 1.05 }}>
+              </div>
+              <div className="transition-transform duration-200 hover:scale-[1.03]">
                 <Button variant="outline" asChild>
                   <Link href="/dashboard"><ListOrdered className="mr-2 h-4 w-4" />View Orders</Link>
                 </Button>
-              </motion.div>
+              </div>
             </div>
           </CardContent>
         </Card>

@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, Suspense, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
+import { useQueryParams } from '@/hooks/use-query-params';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -11,7 +12,6 @@ import { KalaConnectIcon } from '@/components/icons';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Check, X, Mail, ShieldCheck } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { FadeIn } from '@/components/motion-wrapper';
 import { validatePassword } from '@/lib/password-validation';
 import { cn } from '@/lib/utils';
@@ -41,13 +41,15 @@ function GoogleIcon() {
 
 function RegisterForm() {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const searchParams = useQueryParams();
   const { toast } = useToast();
 
   const [isLoading, setIsLoading] = useState(false);
-  const [role, setRole] = useState<'buyer' | 'artisan'>(
-    (searchParams.get('role') as any) || 'buyer'
-  );
+  const [role, setRole] = useState<'buyer' | 'artisan'>('buyer');
+  // ?role=artisan (from "Start Selling" links) preselects the seller account
+  useEffect(() => {
+    if (searchParams.get('role') === 'artisan') setRole('artisan');
+  }, [searchParams]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
@@ -175,10 +177,10 @@ function RegisterForm() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen">
+    <div className="flex items-center justify-center min-h-screen px-4 py-8">
       <div className="fixed inset-0 -z-10 overflow-hidden">
-        <div className="absolute top-20 left-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl animate-float" />
-        <div className="absolute bottom-20 right-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl animate-float-slow" />
+        <div className="absolute top-20 left-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-20 right-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl" />
       </div>
       <FadeIn direction="up" className="w-full">
         <Card className="mx-auto max-w-sm w-full shadow-2xl">
@@ -306,11 +308,11 @@ function RegisterForm() {
                     </div>
                   )}
                 </div>
-                <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <div className="transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]">
                   <Button type="submit" className="w-full" disabled={isLoading || (password.length > 0 && !passwordValidation.valid)}>
                     {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create Account"}
                   </Button>
-                </motion.div>
+                </div>
               </form>
             </div>
             <div className="mt-4 text-center text-sm">
@@ -328,8 +330,6 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<div className="flex items-center justify-center h-screen font-headline">Loading...</div>}>
-      <RegisterForm />
-    </Suspense>
+    <RegisterForm />
   );
 }

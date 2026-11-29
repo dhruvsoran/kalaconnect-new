@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
+import { useQueryParams } from '@/hooks/use-query-params';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -10,10 +11,7 @@ import { Label } from '@/components/ui/label';
 import { KalaConnectIcon } from '@/components/icons';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Mail } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { FadeIn } from '@/components/motion-wrapper';
-import { BrandLoading } from '@/components/brand-loading';
-import { Suspense } from 'react';
 
 function GoogleIcon() {
   return (
@@ -40,7 +38,7 @@ function GoogleIcon() {
 
 function LoginForm() {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const searchParams = useQueryParams();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState('');
@@ -289,11 +287,11 @@ function LoginForm() {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+            <div className="transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]">
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Login"}
               </Button>
-            </motion.div>
+            </div>
           </form>
         </div>
         <div className="mt-4 text-center text-sm">
@@ -309,15 +307,13 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="flex items-center justify-center min-h-screen">
+    <div className="flex items-center justify-center min-h-screen px-4 py-8">
       <div className="fixed inset-0 -z-10 overflow-hidden">
-        <div className="absolute top-20 left-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl animate-float" />
-        <div className="absolute bottom-20 right-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl animate-float-slow" />
+        <div className="absolute top-20 left-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-20 right-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl" />
       </div>
       <FadeIn direction="up" className="w-full">
-        <Suspense fallback={<BrandLoading fullScreen />}>
-          <LoginForm />
-        </Suspense>
+        <LoginForm />
       </FadeIn>
     </div>
   );

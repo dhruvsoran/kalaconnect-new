@@ -1,16 +1,13 @@
-'use client';
-
+// Server component: products arrive from the server (ISR); the row scrolls with
+// CSS scroll-snap instead of a JS carousel.
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Palette, ArrowRight } from 'lucide-react';
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
-import { useEffect, useState } from 'react';
 import { FadeIn } from '@/components/motion-wrapper';
 import { TTSButton } from '@/components/ui/tts-button';
-import { motion } from 'framer-motion';
 
 type Product = {
   id: string;
@@ -23,21 +20,7 @@ type Product = {
 };
 
 export function FeaturedProducts({ initialProducts = [] }: { initialProducts?: Product[] }) {
-  const [featuredProducts, setFeaturedProducts] = useState<Product[]>(initialProducts);
-
-  useEffect(() => {
-    if (initialProducts.length > 0) return; // already server-rendered
-    async function fetchData() {
-      try {
-        const res = await fetch('/api/db/products?select=name,description,price,image,artisanName,status&limit=8');
-        const json = await res.json();
-        setFeaturedProducts(json.data || []);
-      } catch (e) {
-        console.error('Failed to load products', e);
-      }
-    }
-    fetchData();
-  }, [initialProducts.length]);
+  const featuredProducts = initialProducts;
 
   return (
     <section className="py-16 md:py-24 bg-card/50">
@@ -54,19 +37,13 @@ export function FeaturedProducts({ initialProducts = [] }: { initialProducts?: P
 
         {featuredProducts.length > 0 ? (
           <FadeIn direction="up" delay={0.2}>
-            <Carousel opts={{ align: 'start', loop: true }} className="w-full">
-              <CarouselContent className="-ml-4">
-                {featuredProducts.map((product, i) => (
-                  <CarouselItem key={product.id} className="pl-4 md:basis-1/2 lg:basis-1/3 xl:basis-1/4">
-                    <ProductCard product={product} index={i} />
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-              <div className="hidden md:flex justify-center gap-2 mt-8">
-                <CarouselPrevious className="static" />
-                <CarouselNext className="static" />
-              </div>
-            </Carousel>
+            <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:thin]">
+              {featuredProducts.map((product, i) => (
+                <div key={product.id} className="w-[78%] shrink-0 snap-start sm:w-[45%] lg:w-[31%] xl:w-[23.5%]">
+                  <ProductCard product={product} index={i} />
+                </div>
+              ))}
+            </div>
           </FadeIn>
         ) : (
           <div className="text-center py-16 text-muted-foreground">
@@ -77,14 +54,14 @@ export function FeaturedProducts({ initialProducts = [] }: { initialProducts?: P
         )}
 
         <FadeIn direction="up" delay={0.4} className="text-center mt-12">
-          <motion.div whileHover={{ scale: 1.05, x: 5 }} whileTap={{ scale: 0.95 }}>
+          <div className="transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]">
             <Button asChild size="lg" variant="outline">
               <Link href="/explore">
                 View All Artworks
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
-          </motion.div>
+          </div>
         </FadeIn>
       </div>
     </section>
@@ -110,15 +87,11 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
             <div className="absolute top-2 right-2 z-10">
               <TTSButton text={`${product.name}. Created by ${product.artisanName}. ${product.description}`} />
             </div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              className="absolute bottom-4 left-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-            >
+            <div className="absolute bottom-4 left-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
               <Button size="sm" asChild className="w-full">
                 <Link href={`/product/${product.id}`}>View Details</Link>
               </Button>
-            </motion.div>
+            </div>
           </div>
           <CardContent className="p-4">
             <p className="text-xs text-muted-foreground mb-1">by <span><span>{product.artisanName}</span></span></p>

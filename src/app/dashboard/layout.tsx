@@ -114,7 +114,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <Button
         variant="ghost"
         size="icon"
-        className="fixed top-0 left-0 z-50 m-2 md:hidden"
+        className="fixed top-0 left-0 z-50 m-2 border bg-background/90 shadow-sm backdrop-blur md:hidden"
         onClick={() => setSidebarOpen(!sidebarOpen)}
       >
         {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}

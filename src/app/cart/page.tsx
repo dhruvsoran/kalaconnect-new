@@ -4,7 +4,6 @@
 import { ProductThumb } from '@/components/product-thumb';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { FadeIn } from '@/components/motion-wrapper';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -142,12 +141,7 @@ export default function CartPage() {
                                 </TableHeader>
                                 <TableBody>
                                     {cart.map((item, index) => (
-                                        <motion.tr
-                                            key={item.name}
-                                            initial={{ opacity: 0, x: -20 }}
-                                            animate={{ opacity: 1, x: 0 }}
-                                            transition={{ delay: index * 0.1 }}
-                                        >
+                                        <tr key={item.name} className="border-b transition-colors hover:bg-muted/50">
                                             <TableCell>
                                                 <ProductThumb src={item.image} alt={item.name} width={100} height={100} className="rounded-md object-cover" />
                                             </TableCell>
@@ -161,11 +155,11 @@ export default function CartPage() {
                                             <TableCell className="text-right">
                                                 <AlertDialog>
                                                     <AlertDialogTrigger asChild>
-                                                    <motion.div whileTap={{ scale: 0.95 }}>
+                                                    <div className="transition-transform duration-200 active:scale-[0.97]">
                                                         <Button variant="ghost" size="icon">
                                                             <Trash2 className="h-4 w-4" />
                                                         </Button>
-                                                    </motion.div>
+                                                    </div>
                                                     </AlertDialogTrigger>
                                                     <AlertDialogContent>
                                                     <AlertDialogHeader>
@@ -184,7 +178,7 @@ export default function CartPage() {
                                                     </AlertDialogContent>
                                                 </AlertDialog>
                                             </TableCell>
-                                        </motion.tr>
+                                        </tr>
                                     ))}
                                 </TableBody>
                                 <TableFooter>
@@ -192,7 +186,7 @@ export default function CartPage() {
                                         <TableCell colSpan={2} className="text-right font-bold text-lg">Subtotal</TableCell>
                                         <TableCell className="font-bold text-lg">₹{getSubtotal().toFixed(2)}</TableCell>
                                         <TableCell className="text-right">
-                                            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                                            <div className="transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]">
                                                 {purchasable.length > 0 ? (
                                                     <Button asChild size="lg">
                                                         <Link href="/checkout">Proceed to Checkout</Link>
@@ -200,7 +194,7 @@ export default function CartPage() {
                                                 ) : (
                                                     <Button size="lg" disabled>Proceed to Checkout</Button>
                                                 )}
-                                            </motion.div>
+                                            </div>
                                         </TableCell>
                                     </TableRow>
                                 </TableFooter>
@@ -245,7 +239,7 @@ export default function CartPage() {
                                     <span className="font-bold text-lg">Subtotal</span>
                                     <span className="font-bold text-lg">₹{getSubtotal().toFixed(2)}</span>
                                 </div>
-                                <motion.div whileTap={{ scale: 0.98 }}>
+                                <div className="transition-transform duration-200 active:scale-[0.97]">
                                     {purchasable.length > 0 ? (
                                         <Button asChild size="lg" className="w-full">
                                             <Link href="/checkout">Proceed to Checkout</Link>
@@ -253,7 +247,7 @@ export default function CartPage() {
                                     ) : (
                                         <Button size="lg" className="w-full" disabled>Proceed to Checkout</Button>
                                     )}
-                                </motion.div>
+                                </div>
                             </div>
                             </>
                         ) : (
