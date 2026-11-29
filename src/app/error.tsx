@@ -84,7 +84,7 @@ export default function Error({
               className="mt-6 text-sm text-muted-foreground"
             >
               If this keeps happening,{' '}
-              <a href="mailto:support@kalaconnect.in" className="text-primary hover:underline">
+              <a href="mailto:support@kalaconnect.me" className="text-primary hover:underline">
                 contact our support team
               </a>
             </motion.p>

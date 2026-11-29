@@ -6,8 +6,8 @@ export function OrganizationSchema() {
     // OnlineStore (an Organization subtype) fits an online marketplace better
     // than LocalBusiness, which Google reserves for places customers visit
     '@type': 'OnlineStore',
-    name: 'KalaConnect',
-    alternateName: 'कलाConnect',
+    name: 'कलाConnect',
+    alternateName: 'KalaConnect',
     url: 'https://www.kalaconnect.me',
     logo: 'https://www.kalaconnect.me/logo.png',
     description: 'AI-powered digital marketplace connecting Indian artisans directly with art lovers worldwide. Discover authentic handcrafted paintings, sculptures, and traditional crafts.',

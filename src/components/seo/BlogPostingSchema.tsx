@@ -16,7 +16,7 @@ export function BlogPostingSchema({
   image = 'https://www.kalaconnect.me/opengraph-image',
   datePublished,
   dateModified,
-  author = 'KalaConnect',
+  author = 'कलाConnect',
   url,
 }: BlogPostingSchemaProps) {
   const data = {
@@ -28,12 +28,12 @@ export function BlogPostingSchema({
     datePublished,
     dateModified: dateModified || datePublished,
     // A named human author (E-E-A-T); falls back to the organisation
-    author: author === 'KalaConnect'
-      ? { '@type': 'Organization', name: 'KalaConnect', url: 'https://www.kalaconnect.me' }
+    author: author === 'कलाConnect'
+      ? { '@type': 'Organization', name: 'कलाConnect', url: 'https://www.kalaconnect.me' }
       : { '@type': 'Person', name: author, url: 'https://www.kalaconnect.me/about' },
     publisher: {
       '@type': 'Organization',
-      name: 'KalaConnect',
+      name: 'कलाConnect',
       logo: {
         '@type': 'ImageObject',
         url: 'https://www.kalaconnect.me/logo.png',

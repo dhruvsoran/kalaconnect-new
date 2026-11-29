@@ -232,7 +232,7 @@ export default function ExploreContent({ initialProducts = [] }: { initialProduc
           <section className="bg-muted/50 rounded-xl p-8 text-center space-y-4">
             <h3 className="text-2xl font-bold font-headline">Are You an Artisan?</h3>
             <p className="text-muted-foreground max-w-lg mx-auto">
-              Join KalaConnect and showcase your work to art lovers across India. Get AI-powered tools to create product descriptions and market your creations.
+              Join कलाConnect and showcase your work to art lovers across India. Get AI-powered tools to create product descriptions and market your creations.
             </p>
             <div className="flex gap-4 justify-center">
               <Button asChild>

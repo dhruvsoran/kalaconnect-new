@@ -74,7 +74,7 @@ export function HomePage({ stats, featured }: { stats: HomeStats; featured: Feat
               Every purchase preserves centuries of heritage and supports independent craftspeople.
             </p>
             <p className="mt-4 max-w-2xl mx-auto text-base text-neutral-300 leading-relaxed">
-              KalaConnect is an Indian art marketplace featuring authentic Madhubani paintings from Bihar, Warli tribal art from Maharashtra, Tanjore paintings with gold leaf from Tamil Nadu, Pichwai devotional art from Rajasthan, Rajasthani miniature paintings, handwoven textiles including Banarasi silk and Kanchipuram weaves, traditional sculptures, and more — all directly from the artisans who create them.
+              कलाConnect is an Indian art marketplace featuring authentic Madhubani paintings from Bihar, Warli tribal art from Maharashtra, Tanjore paintings with gold leaf from Tamil Nadu, Pichwai devotional art from Rajasthan, Rajasthani miniature paintings, handwoven textiles including Banarasi silk and Kanchipuram weaves, traditional sculptures, and more — all directly from the artisans who create them.
             </p>
 
             <div className="mt-10 flex flex-col sm:flex-row justify-center items-center gap-4 hero-rise" style={{ animationDelay: '0.15s' }}>

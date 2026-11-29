@@ -6,10 +6,10 @@ import { getPlatformStats } from '@/lib/db';
 
 export const metadata: Metadata = {
   title: 'About Us',
-  description: 'Learn about कलाConnect (KalaConnect) — our mission to connect Indian artisans with art lovers worldwide through a trusted digital marketplace. Fair trade, authentic handcrafted art, cultural preservation.',
+  description: 'Learn about कलाConnect — our mission to connect Indian artisans with art lovers worldwide through a trusted digital marketplace. Fair trade, authentic handcrafted art, cultural preservation.',
   openGraph: {
-    title: 'About KalaConnect | Indian Art Marketplace',
-    description: 'KalaConnect bridges the gap between India\'s talented artisans and art lovers worldwide. Fair prices, authentic handcrafted art, cultural preservation.',
+    title: 'About कलाConnect | Indian Art Marketplace',
+    description: 'कलाConnect bridges the gap between India\'s talented artisans and art lovers worldwide. Fair prices, authentic handcrafted art, cultural preservation.',
     url: 'https://www.kalaconnect.me/about',
     type: 'website',
   },
@@ -161,13 +161,13 @@ export default async function AboutPage() {
                 <div>
                   <h3 className="font-bold mb-2">Cultural Preservation</h3>
                   <p className="text-sm text-muted-foreground">
-                    By connecting traditional art with modern digital markets, we help preserve India&apos;s rich artistic heritage for future generations. Each purchase on KalaConnect supports a traditional artisan family and helps ensure that ancient techniques — from natural pigment preparation to lost-wax bronze casting — are passed down to the next generation.
+                    By connecting traditional art with modern digital markets, we help preserve India&apos;s rich artistic heritage for future generations. Each purchase on कलाConnect supports a traditional artisan family and helps ensure that ancient techniques — from natural pigment preparation to lost-wax bronze casting — are passed down to the next generation.
                   </p>
                 </div>
                 <div>
                   <h3 className="font-bold mb-2">Community</h3>
                   <p className="text-sm text-muted-foreground">
-                    We build connections between artists and art lovers, fostering a community that values craftsmanship, creativity, and cultural understanding. KalaConnect is more than a marketplace — it is a platform for sharing stories, preserving traditions, and building a sustainable future for India&apos;s artisan communities.
+                    We build connections between artists and art lovers, fostering a community that values craftsmanship, creativity, and cultural understanding. कलाConnect is more than a marketplace — it is a platform for sharing stories, preserving traditions, and building a sustainable future for India&apos;s artisan communities.
                   </p>
                 </div>
               </div>

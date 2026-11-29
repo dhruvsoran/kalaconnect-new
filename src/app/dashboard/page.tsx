@@ -330,7 +330,7 @@ function ArtisanDashboard({ userId }: { userId: string }) {
                 </Button>
                 {(selectedOrder as any).hasOtherArtisans && (
                   <p className="col-span-2 text-xs text-muted-foreground">
-                    This order also contains other artisans&apos; items, so the KalaConnect team updates its status.
+                    This order also contains other artisans&apos; items, so the कलाConnect team updates its status.
                   </p>
                 )}
               </div>

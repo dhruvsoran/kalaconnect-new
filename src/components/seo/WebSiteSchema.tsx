@@ -5,8 +5,8 @@ export function WebSiteSchema() {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     // Google uses this as the "site name" shown above results
-    name: 'KalaConnect',
-    alternateName: ['कलाConnect', 'Kala Connect'],
+    name: 'कलाConnect',
+    alternateName: ['KalaConnect', 'Kala Connect'],
     url: 'https://www.kalaconnect.me',
     description: 'AI-powered digital marketplace connecting Indian artisans directly with art lovers worldwide.',
     potentialAction: {
@@ -19,7 +19,7 @@ export function WebSiteSchema() {
     },
     publisher: {
       '@type': 'Organization',
-      name: 'KalaConnect',
+      name: 'कलाConnect',
     },
   };
 

@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: 'Explore Indian Art — Handcrafted Paintings & Crafts',
   description: 'Browse our curated collection of authentic Indian art. Hand-painted Madhubani, Warli, Tanjore paintings, terracotta sculptures, and traditional crafts from verified artisans.',
   openGraph: {
-    title: 'Explore Indian Art — KalaConnect',
+    title: 'Explore Indian Art — कलाConnect',
     description: 'Browse authentic handcrafted Indian art from verified artisans.',
     url: 'https://www.kalaconnect.me/explore',
   },

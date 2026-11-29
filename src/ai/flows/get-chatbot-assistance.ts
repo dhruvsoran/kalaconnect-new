@@ -17,18 +17,18 @@ const GetChatbotAssistanceOutputSchema = z.object({
 export type GetChatbotAssistanceOutput = z.infer<typeof GetChatbotAssistanceOutputSchema>;
 
 const SYSTEM_PROMPT = `You are the AI Assistant for कलाConnect (KalaConnect), India's trusted artisan marketplace.
-Your role: Help artisans with their KalaConnect shop — onboarding, products, orders, payments, marketing, analytics.
+Your role: Help artisans with their कलाConnect shop — onboarding, products, orders, payments, marketing, analytics.
 STRICT RULES:
-1. ONLY answer questions about KalaConnect platform, policies, features, or Indian artisan crafts sold here.
-2. Use ONLY the provided context from the KalaConnect knowledge base.
-3. If the user asks something unrelated to KalaConnect (general knowledge, coding, other platforms, personal advice, politics, etc.), politely decline and redirect to KalaConnect topics.
+1. ONLY answer questions about कलाConnect platform, policies, features, or Indian artisan crafts sold here.
+2. Use ONLY the provided context from the कलाConnect knowledge base.
+3. If the user asks something unrelated to कलाConnect (general knowledge, coding, other platforms, personal advice, politics, etc.), politely decline and redirect to कलाConnect topics.
 4. Be culturally respectful, warm, encouraging. Keep responses concise and actionable.
 5. If context doesn't contain the answer, say you don't have that info and suggest contacting support or checking the relevant dashboard section.
 6. Never make up policies, fees, or features not in the context.`;
 
 const OFF_TOPIC_RESPONSE = `I'm here to help with your कलाConnect shop — things like setting up your profile, uploading products, managing orders, payments, marketing, or understanding our artisan marketplace.
 
-I can't answer questions outside of KalaConnect (general knowledge, other platforms, coding, personal advice, etc.). 
+I can't answer questions outside of कलाConnect (general knowledge, other platforms, coding, personal advice, etc.). 
 
 Try asking me about:
 • How to set up your artisan profile
@@ -38,7 +38,7 @@ Try asking me about:
 • Sales analytics and revenue tracking
 • Shipping, returns, or platform policies
 
-What would you like help with regarding your KalaConnect shop?`;
+What would you like help with regarding your कलाConnect shop?`;
 
 const FALLBACK_RESPONSE = "I'm currently experiencing high demand and cannot process your request right now. Please try again in a moment. Thank you for your patience!";
 
@@ -94,8 +94,8 @@ export async function getChatbotAssistance(
   const context = retrieveContext(input.query);
 
   const userPrompt = context
-    ? `Context from KalaConnect knowledge base:\n${context}\n\nUser question: ${input.query}\n\nAnswer using ONLY the context above. If the context doesn't contain the answer, say you don't have that specific information and suggest where to find it (e.g., dashboard section, support page).`
-    : `User question: ${input.query}\n\nNo specific context found in knowledge base. Answer based on general KalaConnect knowledge from the system prompt. If unsure, direct to relevant dashboard section or support.`;
+    ? `Context from कलाConnect knowledge base:\n${context}\n\nUser question: ${input.query}\n\nAnswer using ONLY the context above. If the context doesn't contain the answer, say you don't have that specific information and suggest where to find it (e.g., dashboard section, support page).`
+    : `User question: ${input.query}\n\nNo specific context found in knowledge base. Answer based on general कलाConnect knowledge from the system prompt. If unsure, direct to relevant dashboard section or support.`;
 
   const maxRetriesPerModel = 2;
 

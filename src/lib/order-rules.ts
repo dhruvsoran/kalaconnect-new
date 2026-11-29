@@ -51,7 +51,7 @@ export function canArtisanUpdateOrder(order: any, artisanId: string): { ok: true
     return { ok: false, error: 'You can only update orders containing your own products.' };
   }
   if (!items.every((i) => i?.artisanId === artisanId)) {
-    return { ok: false, error: 'This order includes items from other artisans. Please contact the KalaConnect team to update it.' };
+    return { ok: false, error: 'This order includes items from other artisans. Please contact the कलाConnect team to update it.' };
   }
   return { ok: true };
 }

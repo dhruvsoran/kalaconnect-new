@@ -12,7 +12,7 @@ const features = [
   { icon: <Brush className="h-6 w-6 text-primary" />, title: 'Auto Marketing', description: 'Create social media posts and campaigns automatically to reach more buyers.', detail: 'Our AI analyzes your artwork and generates optimized social media content, product tags, and marketing copy designed to attract art lovers on Instagram, Facebook, and other platforms. Expand your reach without spending hours on marketing.', color: 'bg-neel/10' },
   { icon: <LineChart className="h-6 w-6 text-primary" />, title: 'Smart Analytics', description: 'Get pricing insights and trend forecasts to optimize your business.', detail: 'Access data-driven insights about market trends, optimal pricing for different art forms and sizes, buyer preferences by region, and seasonal demand patterns. Make informed decisions about what to create and how to price it.', color: 'bg-haldi/15' },
   { icon: <Mic className="h-6 w-6 text-primary" />, title: 'Voice Support', description: 'Manage your shop using voice commands in your local language.', detail: 'Our voice interface supports Hindi, Tamil, Bengali, Marathi, and other Indian languages. Update product listings, respond to customer inquiries, and manage your shop hands-free — making the platform accessible to artisans regardless of literacy level or technical experience.', color: 'bg-primary/10' },
-  { icon: <Bot className="h-6 w-6 text-primary" />, title: '24/7 Assistant', description: 'AI chatbot to help you set up your shop and grow your business.', detail: 'Get instant help with every aspect of selling on KalaConnect — from creating your first listing and uploading product photos to understanding analytics and processing orders. Our AI assistant is available around the clock in multiple languages.', color: 'bg-neel/10' },
+  { icon: <Bot className="h-6 w-6 text-primary" />, title: '24/7 Assistant', description: 'AI chatbot to help you set up your shop and grow your business.', detail: 'Get instant help with every aspect of selling on कलाConnect — from creating your first listing and uploading product photos to understanding analytics and processing orders. Our AI assistant is available around the clock in multiple languages.', color: 'bg-neel/10' },
   { icon: <MessageCircle className="h-6 w-6 text-primary" />, title: 'Smart Matching', description: 'Our AI connects your art style with buyers who will love it most.', detail: 'Using visual recognition and preference analysis, our matching engine identifies buyers whose tastes align with each artist\'s distinctive style. Your artwork gets shown to the people most likely to appreciate and purchase it, increasing conversion rates and buyer satisfaction.', color: 'bg-haldi/15' },
 ];
 
@@ -29,7 +29,7 @@ export function AIFeatures() {
             Smart Tools for <span className="text-gradient">Artisans</span>
           </h2>
           <p className="mt-4 max-w-2xl mx-auto text-muted-foreground text-lg">
-            KalaConnect equips traditional artisans with modern AI technology to help them create better product listings, market their work effectively, and grow their businesses in the digital economy — all while preserving the authenticity and cultural significance of their craft.
+            कलाConnect equips traditional artisans with modern AI technology to help them create better product listings, market their work effectively, and grow their businesses in the digital economy — all while preserving the authenticity and cultural significance of their craft.
           </p>
         </FadeIn>
 
