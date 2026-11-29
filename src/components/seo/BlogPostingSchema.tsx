@@ -27,14 +27,13 @@ export function BlogPostingSchema({
     image,
     datePublished,
     dateModified: dateModified || datePublished,
-    author: {
-      '@type': 'Organization',
-      name: author,
-      url: 'https://www.kalaconnect.me',
-    },
+    // A named human author (E-E-A-T); falls back to the organisation
+    author: author === 'KalaConnect'
+      ? { '@type': 'Organization', name: 'KalaConnect', url: 'https://www.kalaconnect.me' }
+      : { '@type': 'Person', name: author, url: 'https://www.kalaconnect.me/about' },
     publisher: {
       '@type': 'Organization',
-      name: 'कलाConnect',
+      name: 'KalaConnect',
       logo: {
         '@type': 'ImageObject',
         url: 'https://www.kalaconnect.me/logo.png',

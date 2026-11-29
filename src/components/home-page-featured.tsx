@@ -9,7 +9,6 @@ import { Palette, ArrowRight } from 'lucide-react';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { useEffect, useState } from 'react';
 import { FadeIn } from '@/components/motion-wrapper';
-import { ProductSchema } from '@/components/seo/ProductSchema';
 import { TTSButton } from '@/components/ui/tts-button';
 import { motion } from 'framer-motion';
 
@@ -95,23 +94,15 @@ export function FeaturedProducts({ initialProducts = [] }: { initialProducts?: P
 function ProductCard({ product, index }: { product: Product; index: number }) {
   return (
     <div>
-      <ProductSchema
-        name={product.name}
-        description={product.description}
-        image={product.image}
-        price={product.price}
-        brand={product.artisanName}
-        sku={product.id}
-      />
       <FadeIn direction="up" delay={index * 0.05}>
-        <Card className="overflow-hidden group h-full" itemScope itemType="https://schema.org/Product">
+        <Card className="overflow-hidden group h-full">
           <div className="relative aspect-square overflow-hidden">
             <Image
               src={product.image}
               alt={product.name}
               fill
               className="object-cover group-hover:scale-110 transition-transform duration-700"
-              itemProp="image"
+             
               sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
               quality={60}
             />
@@ -130,11 +121,11 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
             </motion.div>
           </div>
           <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground mb-1">by <span itemProp="brand" itemScope itemType="https://schema.org/Brand"><span itemProp="name">{product.artisanName}</span></span></p>
-            <h3 itemProp="name" className="font-bold font-headline text-sm line-clamp-1">{product.name}</h3>
+            <p className="text-xs text-muted-foreground mb-1">by <span><span>{product.artisanName}</span></span></p>
+            <h3 className="font-bold font-headline text-sm line-clamp-1">{product.name}</h3>
             <div className="flex items-center justify-between mt-2">
-              <span itemProp="offers" itemScope itemType="https://schema.org/Offer">
-                <span itemProp="priceCurrency" content="INR" />₹<span itemProp="price">{product.price}</span>
+              <span>
+                ₹{product.price}
               </span>
             </div>
           </CardContent>

@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: 'Cookie Policy',
   description: 'Cookie Policy for कलाConnect (KalaConnect) Indian Art Marketplace. Learn about essential cookies, analytics cookies, and advertising cookies used on our platform and how to manage your preferences.',
   openGraph: {
-    title: 'Cookie Policy | कलाConnect',
+    title: 'Cookie Policy | KalaConnect',
     description: 'Cookie Policy for KalaConnect Indian Art Marketplace — learn about cookie usage and manage your preferences.',
     url: 'https://www.kalaconnect.me/cookies',
     type: 'website',
