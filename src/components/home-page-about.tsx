@@ -1,4 +1,3 @@
-'use client';
 
 import Link from 'next/link';
 import Image from 'next/image';
@@ -6,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowRight } from 'lucide-react';
 import { FadeIn } from '@/components/motion-wrapper';
-import { motion } from 'framer-motion';
 
 export function AboutMission() {
   return (
@@ -86,14 +84,14 @@ export function AboutMission() {
             <p className="text-muted-foreground mb-6 leading-relaxed">
               कलाConnect was founded to change this. Our platform gives artisans visibility, fair pricing through direct-to-consumer sales, and AI-powered digital tools to help them describe their work, market their products, and grow their craft into sustainable businesses. When you buy through कलाConnect, 80-90% of your payment goes directly to the artist — not to middlemen. Every purchase is an investment in cultural preservation, economic justice, and the future of India&apos;s extraordinary artistic heritage.
             </p>
-            <motion.div whileHover={{ scale: 1.05, x: 5 }} whileTap={{ scale: 0.95 }}>
+            <div className="transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]">
               <Button size="lg" asChild>
                 <Link href="/register">
                   Join Our Community
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
-            </motion.div>
+            </div>
           </FadeIn>
         </div>
       </div>

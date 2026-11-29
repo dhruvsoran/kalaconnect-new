@@ -29,7 +29,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { motion } from 'framer-motion';
 import { FadeIn, StaggerChildren, StaggerItem } from '@/components/motion-wrapper';
 import { TTSButton } from '@/components/ui/tts-button';
 
@@ -50,9 +49,9 @@ type Product = {
 const categories = ['All', ...PRODUCT_CATEGORIES];
 const isSoldOut = (p: Product) => typeof p.stock === 'number' && p.stock <= 0;
 
-export default function ExploreContent({ initialProducts = [] }: { initialProducts?: Product[] }) {
+export default function ExploreContent({ initialProducts = [], serverLoaded = false }: { initialProducts?: Product[]; serverLoaded?: boolean }) {
   const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [loading, setLoading] = useState(initialProducts.length === 0);
+  const [loading, setLoading] = useState(!serverLoaded && initialProducts.length === 0);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -64,7 +63,7 @@ export default function ExploreContent({ initialProducts = [] }: { initialProduc
   }, []);
 
   useEffect(() => {
-    if (initialProducts.length > 0) return;
+    if (serverLoaded || initialProducts.length > 0) return;
     async function fetchProducts() {
       try {
         const res = await fetch('/api/db/products?select=name,description,price,image,artisanName,artisanId,status,stock,category,tags');
@@ -79,7 +78,7 @@ export default function ExploreContent({ initialProducts = [] }: { initialProduc
       }
     }
     fetchProducts();
-  }, [initialProducts.length]);
+  }, [serverLoaded, initialProducts.length]);
 
   const filteredProducts = useMemo(() => products.filter((product) => {
     const matchesSearch = searchQuery === '' ||
@@ -401,15 +400,15 @@ const ProductCard = memo(function ProductCard({ product }: { product: Product })
 
   return (
     <div>
-      <motion.div whileHover={{ y: -8, scale: 1.02 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
+      <div className="transition-transform duration-300 hover:-translate-y-1.5">
         <Card className="overflow-hidden flex flex-col group transition-all duration-300">
         <CardHeader className="p-0 relative">
           <div className="absolute top-2 right-2 z-10 flex gap-2">
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.85 }}>
+            <div className="transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]">
               <Button size="icon" variant="ghost" className="bg-white/50 backdrop-blur-sm rounded-full" onClick={handleLike}>
                 <Heart className={cn("h-5 w-5 transition-colors", isLiked ? "fill-red-500 text-red-500" : "text-gray-500")} />
               </Button>
-            </motion.div>
+            </div>
             <Button size="icon" variant="ghost" className="bg-white/50 backdrop-blur-sm rounded-full" onClick={handleShare}>
               <Share2 className="h-5 w-5 text-gray-500" />
             </Button>
@@ -482,14 +481,14 @@ const ProductCard = memo(function ProductCard({ product }: { product: Product })
           </div>
         </CardContent>
         <div className="p-4 pt-0">
-          <motion.div whileTap={{ scale: 0.95 }} className="w-full">
+          <div className="w-full transition-transform duration-200 active:scale-[0.97]">
             <Button className="w-full" size="sm" onClick={handleAddToCart} disabled={isSoldOut(product)}>
               <ShoppingCart className="mr-2 h-4 w-4" /> {isSoldOut(product) ? 'Sold Out' : 'Add to Cart'}
             </Button>
-          </motion.div>
+          </div>
         </div>
       </Card>
-    </motion.div>
+    </div>
     </div>
   );
 });

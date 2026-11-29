@@ -257,3 +257,43 @@
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
+
+/* `.reveal` is kept as a hook on sections but is intentionally a no-op:
+   scroll-linked fades left tall above-the-fold content (e.g. the login card)
+   semi-transparent until the user scrolled, delaying LCP. Content now paints
+   immediately; hover lifts and the hero entrance still give the site motion. */
+
+/* Hero slideshow: 3 slides × 5 s, opacity-only (compositor) cross-fade.
+   The first slide is visible immediately so it can be the LCP image. */
+.hero-slide {
+  opacity: 0;
+  animation: hero-fade 15s infinite;
+  will-change: opacity;
+}
+.hero-slide-first { opacity: 1; animation-name: hero-fade-first; }
+@keyframes hero-fade-first {
+  0% { opacity: 1; }
+  33% { opacity: 1; }
+  37% { opacity: 0; }
+  96% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes hero-fade {
+  0% { opacity: 0; }
+  4% { opacity: 1; }
+  33% { opacity: 1; }
+  37% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide { animation: none; }
+}
+
+/* Skip rendering work for off-screen sections; `auto` remembers the real
+   size once rendered, so scrolling doesn't cause layout shifts. */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+.cc-done #cookie-consent { display: none; }

@@ -1,58 +1,52 @@
-"use client";
+import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
-import { ReactNode, useRef, useEffect } from "react";
-import {
-  motion,
-  useInView,
-  useMotionValue,
-  useSpring,
-  HTMLMotionProps,
-} from "framer-motion";
+/*
+ * Scroll-reveal helpers with zero JavaScript.
+ *
+ * These used to be framer-motion components: ~125 KB of JS that started every
+ * section at opacity 0 until React hydrated, which hurt LCP, TBT and CLS.
+ * Now they render a plain <div> with the `.reveal` class; the animation is a
+ * CSS scroll-driven animation (see globals.css). Browsers without support,
+ * and users who prefer reduced motion, simply see the content immediately.
+ */
 
 type FadeInDirection = "up" | "down" | "left" | "right" | "none";
 
-interface FadeInProps extends Omit<HTMLMotionProps<"div">, "children"> {
+function offset(direction: FadeInDirection, distance: number): CSSProperties {
+  const d = `${distance}px`;
+  switch (direction) {
+    case "up": return { ["--reveal-y" as string]: d };
+    case "down": return { ["--reveal-y" as string]: `-${d}` };
+    case "left": return { ["--reveal-x" as string]: d };
+    case "right": return { ["--reveal-x" as string]: `-${d}` };
+    default: return { ["--reveal-y" as string]: "0px" };
+  }
+}
+
+interface FadeInProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   direction?: FadeInDirection;
+  /** Kept for API compatibility; scroll-driven animations ignore it. */
   delay?: number;
   duration?: number;
   distance?: number;
-  className?: string;
 }
-
-const directionOffset = (dir: FadeInDirection, d: number) => {
-  switch (dir) {
-    case "up": return { y: d };
-    case "down": return { y: -d };
-    case "left": return { x: d };
-    case "right": return { x: -d };
-    case "none": return {};
-  }
-};
 
 export function FadeIn({
   children,
   direction = "up",
-  delay = 0,
-  duration = 0.5,
-  distance = 40,
+  delay: _delay,
+  duration: _duration,
+  distance = 24,
   className,
+  style,
   ...props
 }: FadeInProps) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-60px" });
-
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, ...directionOffset(direction, distance) }}
-      animate={isInView ? { opacity: 1, x: 0, y: 0 } : {}}
-      transition={{ duration, delay, ease: [0.25, 0.4, 0.25, 1] }}
-      className={className}
-      {...props}
-    >
+    <div className={cn("reveal", className)} style={{ ...offset(direction, distance), ...style }} {...props}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -64,64 +58,21 @@ interface StaggerChildrenProps {
   distance?: number;
 }
 
-export function StaggerChildren({
-  children,
-  className,
-  staggerDelay = 0.08,
-  direction = "up",
-  distance = 30,
-}: StaggerChildrenProps) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-40px" });
-
-  return (
-    <motion.div
-      ref={ref}
-      initial="hidden"
-      animate={isInView ? "visible" : "hidden"}
-      className={className}
-      variants={{
-        hidden: {},
-        visible: { transition: { staggerChildren: staggerDelay } },
-      }}
-    >
-      {children}
-    </motion.div>
-  );
+/** Each child reveals as it scrolls into view, which already reads as a stagger. */
+export function StaggerChildren({ children, className }: StaggerChildrenProps) {
+  return <div className={className}>{children}</div>;
 }
 
-interface StaggerItemProps extends Omit<HTMLMotionProps<"div">, "children"> {
+interface StaggerItemProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   direction?: FadeInDirection;
   distance?: number;
-  className?: string;
 }
 
-export function StaggerItem({
-  children,
-  direction = "up",
-  distance = 30,
-  className,
-  ...props
-}: StaggerItemProps) {
+export function StaggerItem({ children, direction = "up", distance = 20, className, style, ...props }: StaggerItemProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, ...directionOffset(direction, distance) }}
-      variants={{
-        hidden: { opacity: 0, ...directionOffset(direction, distance) },
-        visible: {
-          opacity: 1,
-          x: 0,
-          y: 0,
-          transition: { duration: 0.5, ease: [0.25, 0.4, 0.25, 1] },
-        },
-      }}
-      className={className}
-      {...props}
-    >
+    <div className={cn("reveal", className)} style={{ ...offset(direction, distance), ...style }} {...props}>
       {children}
-    </motion.div>
+    </div>
   );
 }
-
-

@@ -1,11 +1,9 @@
-'use client';
 
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Zap, Brush, LineChart, Mic, Bot, MessageCircle, Sparkles } from 'lucide-react';
 import { StaggerChildren, StaggerItem } from '@/components/motion-wrapper';
 import { FadeIn } from '@/components/motion-wrapper';
-import { motion } from 'framer-motion';
 
 const features = [
   { icon: <Zap className="h-6 w-6 text-primary" />, title: 'AI Descriptions', description: 'Generate compelling product stories from just a photo. No writing skills needed.', detail: 'Upload a photo of your artwork and our AI instantly creates rich, professional product descriptions that highlight the technique, materials, cultural significance, and artistic value — helping your work stand out to buyers.', color: 'bg-primary/10' },
@@ -36,7 +34,7 @@ export function AIFeatures() {
         <StaggerChildren className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" staggerDelay={0.08}>
           {features.map((feat, i) => (
             <StaggerItem key={i}>
-              <motion.div whileHover={{ y: -6, scale: 1.02 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}>
+              <div className="transition-transform duration-300 hover:-translate-y-1.5">
                 <Card className="h-full">
                   <CardContent className="p-6">
                     <div className={`inline-flex p-3 rounded-xl ${feat.color} mb-4`}>
@@ -47,7 +45,7 @@ export function AIFeatures() {
                     <p className="text-muted-foreground text-xs leading-relaxed">{feat.detail}</p>
                   </CardContent>
                 </Card>
-              </motion.div>
+              </div>
             </StaggerItem>
           ))}
         </StaggerChildren>

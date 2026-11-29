@@ -293,7 +293,7 @@ export default function AdminDashboard() {
       </div>
 
       <Tabs defaultValue="products" className="w-full">
-        <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 max-w-xl">
+        <TabsList className="grid h-auto w-full grid-cols-3 gap-1 sm:grid-cols-6 max-w-xl">
           <TabsTrigger value="products">Products</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="users">Buyers</TabsTrigger>

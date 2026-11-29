@@ -1,29 +1,20 @@
-'use client';
-
+// Server component: only the hero carousel, featured products and the contact
+// form ship JavaScript; every other section is static HTML.
 import Link from 'next/link';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowRight, Shield, Truck, Heart, Globe, Sparkles, Users, Star, Palette, Eye } from 'lucide-react';
-import useEmblaCarousel from 'embla-carousel-react';
-import Autoplay from 'embla-carousel-autoplay';
-import { motion } from 'framer-motion';
-import dynamic from 'next/dynamic';
+import { HeroCarousel } from '@/components/home-hero-carousel';
+import { FeaturedProducts } from '@/components/home-page-featured';
+import { HowItWorks } from '@/components/home-page-how-it-works';
+import { AIFeatures } from '@/components/home-page-ai-features';
+import { BuyersArtisans } from '@/components/home-page-buyers-artisans';
+import { AboutMission } from '@/components/home-page-about';
+import { CTASection } from '@/components/home-page-cta';
+import { ContactSection } from '@/components/home-page-contact';
 import type { HomeStats, FeaturedProduct } from '@/lib/home-data';
 
-const FeaturedProducts = dynamic(() => import('@/components/home-page-featured').then(m => m.FeaturedProducts));
-const HowItWorks = dynamic(() => import('@/components/home-page-how-it-works').then(m => m.HowItWorks));
-const AIFeatures = dynamic(() => import('@/components/home-page-ai-features').then(m => m.AIFeatures));
-const BuyersArtisans = dynamic(() => import('@/components/home-page-buyers-artisans').then(m => m.BuyersArtisans));
-const AboutMission = dynamic(() => import('@/components/home-page-about').then(m => m.AboutMission));
-const CTASection = dynamic(() => import('@/components/home-page-cta').then(m => m.CTASection));
-const ContactSection = dynamic(() => import('@/components/home-page-contact').then(m => m.ContactSection));
 
-const heroImages = [
-  { src: 'https://m.media-amazon.com/images/I/910AD6dqhXL.jpg', alt: 'Traditional Indian painting' },
-  { src: 'https://5.imimg.com/data5/SELLER/Default/2023/2/KH/VP/WT/9107407/digital-art-wall-painting-for-home-nature-landscape-forest-painting.jpg', alt: 'Landscape painting' },
-  { src: 'https://5.imimg.com/data5/SELLER/Default/2023/2/SD/UG/OS/9107407/abstract-wall-painting-for-home-city-by-the-lake.jpg', alt: 'Abstract art' },
-];
 
 // Hide the counters until they say something good about the marketplace
 const MIN_STAT_TO_SHOW = 10;
@@ -31,29 +22,11 @@ const MIN_STAT_TO_SHOW = 10;
 export function HomePage({ stats, featured }: { stats: HomeStats; featured: FeaturedProduct[] }) {
   const showStats = Math.max(stats.artisanCount, stats.productCount, stats.buyerCount, stats.orderCount) >= MIN_STAT_TO_SHOW;
 
-  const [emblaRef] = useEmblaCarousel({ loop: true }, [
-    Autoplay({ delay: 3000, stopOnInteraction: false }),
-  ]);
-
   return (
     <main className="overflow-hidden">
       {/* Hero Section */}
       <section className="relative min-h-[80vh] sm:min-h-[90vh] flex items-center justify-center text-center text-white overflow-hidden">
-        <div className="absolute inset-0 -z-10">
-          <div className="overflow-hidden h-full" ref={emblaRef}>
-            <div className="flex h-full">
-              {heroImages.map((image, index) => (
-                <div className="relative flex-[0_0_100%] h-full" key={index}>
-                  <Image src={image.src} alt={image.alt} fill className="object-cover" priority={index === 0} loading={index === 0 ? undefined : 'lazy'} sizes="100vw" quality={55} fetchPriority={index === 0 ? 'high' : 'low'} placeholder="blur" blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMCwsKCwsMERAODg4SERgcExYXFBYXGhUWIB4hGxsbFB8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8f/8AAWgCAAEAAQERAhEQAhEA/9oADAMBAAIRAxEAPwD3+gD/2Q==" />
-                  <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/70" />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="absolute top-32 left-8 w-24 h-24 bg-primary/30 rounded-full blur-3xl animate-float" />
-        <div className="absolute bottom-32 right-8 w-40 h-40 bg-amber-500/20 rounded-full blur-3xl animate-float-slow" />
+        <HeroCarousel />
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="max-w-4xl mx-auto">
@@ -64,7 +37,7 @@ export function HomePage({ stats, featured }: { stats: HomeStats; featured: Feat
               </Badge>
             </div>
 
-            <h1 className="hero-rise text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-bold font-headline tracking-tight leading-[0.9]">
+            <h1 className="text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-bold font-headline tracking-tight leading-[0.9]">
               <span className="block">Empowering</span>
               <span className="block text-gradient-hero mt-2">Indian Artisans</span>
             </h1>
@@ -78,19 +51,19 @@ export function HomePage({ stats, featured }: { stats: HomeStats; featured: Feat
             </p>
 
             <div className="mt-10 flex flex-col sm:flex-row justify-center items-center gap-4 hero-rise" style={{ animationDelay: '0.15s' }}>
-              <motion.div whileHover={{ scale: 1.05, boxShadow: '0 0 40px rgba(245,158,11,0.45)' }} whileTap={{ scale: 0.95 }}>
+              <div className="transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]">
                 <Button size="lg" asChild className="w-full sm:w-auto text-lg px-8 py-6 bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg">
                   <Link href="/explore">
                     Explore Artworks
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </Link>
                 </Button>
-              </motion.div>
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              </div>
+              <div className="transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]">
                 <Button size="lg" variant="outline" asChild className="w-full sm:w-auto text-lg px-8 py-6 bg-transparent border-white/40 text-white hover:bg-white/10 hover:text-white">
                   <Link href="/register?role=artisan">Start Selling</Link>
                 </Button>
-              </motion.div>
+              </div>
             </div>
 
             <div className="mt-12 flex flex-wrap justify-center gap-6 md:gap-8 text-sm text-neutral-300">
@@ -109,20 +82,11 @@ export function HomePage({ stats, featured }: { stats: HomeStats; featured: Feat
           </div>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 2 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2"
-        >
-          <motion.div
-            animate={{ y: [0, 8, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-            className="w-6 h-10 rounded-full border-2 border-white/40 flex justify-center pt-2"
-          >
+        <div className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 sm:block" aria-hidden="true">
+          <div className="w-6 h-10 rounded-full border-2 border-white/40 flex justify-center pt-2">
             <div className="w-1 h-2 bg-white/60 rounded-full" />
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </section>
 
       {/* Stats Bar */}
@@ -136,34 +100,29 @@ export function HomePage({ stats, featured }: { stats: HomeStats; featured: Feat
               { value: stats.buyerCount, label: 'Happy Buyers', icon: <Users className="h-5 w-5 text-primary" /> },
               { value: stats.orderCount, label: 'Orders Placed', icon: <Star className="h-5 w-5 text-amber-500" /> },
             ].map((stat, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.1 }}
-                viewport={{ once: true }}
-                className="flex flex-col items-center gap-1"
-              >
+              <div key={i} className="flex flex-col items-center gap-1 reveal">
                 <div className="flex items-center gap-2">
                   {stat.icon}
                   <span className="text-2xl md:text-3xl font-bold font-headline">{stat.value}+</span>
                 </div>
                 <span className="text-sm text-muted-foreground">{stat.label}</span>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
       </section>
       )}
 
-      {/* Code-split sections, still server-rendered */}
-      <FeaturedProducts initialProducts={featured} />
-      <HowItWorks />
-      <AIFeatures />
-      <BuyersArtisans />
-      <AboutMission />
-      <CTASection />
-      <ContactSection />
+      {/* Below-the-fold sections */}
+      {/* content-visibility lets the browser skip layout/paint of sections
+          until they approach the viewport (big win on low-end phones) */}
+      <div className="cv-auto"><FeaturedProducts initialProducts={featured} /></div>
+      <div className="cv-auto"><HowItWorks /></div>
+      <div className="cv-auto"><AIFeatures /></div>
+      <div className="cv-auto"><BuyersArtisans /></div>
+      <div className="cv-auto"><AboutMission /></div>
+      <div className="cv-auto"><CTASection /></div>
+      <div className="cv-auto"><ContactSection /></div>
     </main>
   );
 }

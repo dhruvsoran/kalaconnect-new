@@ -1,10 +1,8 @@
-'use client';
 
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Eye, Heart, Truck, ChevronRight } from 'lucide-react';
 import { FadeIn } from '@/components/motion-wrapper';
-import { motion } from 'framer-motion';
 
 const steps = [
   {
@@ -49,14 +47,7 @@ export function HowItWorks() {
 
         <div className="grid md:grid-cols-3 gap-8 md:gap-12">
           {steps.map((item, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.15 }}
-              viewport={{ once: true }}
-              className="relative"
-            >
+            <div key={i} className="relative reveal">
               <Card className="text-center p-6 h-full border-2 hover:border-primary/50 transition-all duration-300">
                 <div className={`inline-flex p-4 rounded-2xl bg-gradient-to-br ${item.color} text-white mb-4`}>
                   {item.icon}
@@ -71,7 +62,7 @@ export function HowItWorks() {
                   <ChevronRight className="h-8 w-8 text-muted-foreground/30" />
                 </div>
               )}
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

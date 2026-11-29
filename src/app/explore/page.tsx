@@ -46,11 +46,13 @@ async function getProducts() {
       };
     });
   } catch {
-    return [];
+    return null; // DB unavailable — let the client retry
   }
 }
 
 export default async function ExplorePage() {
   const products = await getProducts();
-  return <ExploreContent initialProducts={products} />;
+  // An empty list from a healthy DB is final; only refetch on the client if
+  // the server couldn't load products (avoids a loading flash + layout shift)
+  return <ExploreContent initialProducts={products ?? []} serverLoaded={products !== null} />;
 }

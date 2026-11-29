@@ -1,17 +1,13 @@
-'use client';
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
 import { FadeIn } from '@/components/motion-wrapper';
-import { motion } from 'framer-motion';
 
 export function CTASection() {
   return (
     <section className="py-20 md:py-28 relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-haldi/10" />
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
-      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-haldi/10 rounded-full blur-3xl" />
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
         <FadeIn direction="up">
@@ -25,19 +21,19 @@ export function CTASection() {
             Every purchase supports a traditional artisan family and helps preserve India&apos;s extraordinary cultural heritage. Browse our curated collection of authentic handcrafted Indian art, or if you are an artisan, join our platform to showcase your work to the world and receive fair compensation for your craft.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            <div className="transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]">
               <Button size="lg" asChild className="text-lg px-8">
                 <Link href="/explore">
                   Browse Artworks
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
-            </motion.div>
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            </div>
+            <div className="transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]">
               <Button size="lg" variant="outline" asChild className="text-lg px-8">
                 <Link href="/register?role=artisan">Become a Seller</Link>
               </Button>
-            </motion.div>
+            </div>
           </div>
         </FadeIn>
       </div>

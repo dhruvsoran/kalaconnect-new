@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { AlertTriangle, Home, RefreshCw, Mail } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { useEffect } from 'react';
 
 export default function Error({
@@ -20,28 +19,14 @@ export default function Error({
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="max-w-lg w-full text-center"
-      >
+      <div className="max-w-lg w-full text-center reveal">
         <Card className="border-0 shadow-lg bg-card/50 backdrop-blur">
           <CardContent className="p-8 md:p-12">
-            <motion.div
-              initial={{ scale: 0.8 }}
-              animate={{ scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="inline-flex p-4 rounded-2xl bg-destructive/10 mb-6"
-            >
+            <div className="inline-flex p-4 rounded-2xl bg-destructive/10 mb-6 reveal">
               <AlertTriangle className="h-12 w-12 text-destructive" />
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3 }}
-            >
+            <div className="reveal">
               <h1 className="text-7xl md:text-8xl font-bold font-headline text-destructive/20 mb-2">
                 500
               </h1>
@@ -57,14 +42,9 @@ export default function Error({
                   Error ID: {error.digest}
                 </p>
               )}
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
-              className="flex flex-col sm:flex-row gap-3 justify-center"
-            >
+            <div className="flex flex-col sm:flex-row gap-3 justify-center reveal">
               <Button size="lg" onClick={reset}>
                 <RefreshCw className="mr-2 h-5 w-5" />
                 Try Again
@@ -75,22 +55,17 @@ export default function Error({
                   Back to Home
                 </Link>
               </Button>
-            </motion.div>
+            </div>
 
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.7 }}
-              className="mt-6 text-sm text-muted-foreground"
-            >
+            <p className="mt-6 text-sm text-muted-foreground reveal">
               If this keeps happening,{' '}
               <a href="mailto:support@kalaconnect.me" className="text-primary hover:underline">
                 contact our support team
               </a>
-            </motion.p>
+            </p>
           </CardContent>
         </Card>
-      </motion.div>
+      </div>
     </div>
   );
 }

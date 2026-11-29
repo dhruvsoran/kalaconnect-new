@@ -2,7 +2,6 @@ import { PT_Sans, Playfair_Display } from 'next/font/google';
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Providers } from '@/components/providers';
-import { WelcomeCurtain } from '@/components/welcome-curtain';
 import { OrganizationSchema } from '@/components/seo/OrganizationSchema';
 import { WebSiteSchema } from '@/components/seo/WebSiteSchema';
 import { GoogleAnalytics } from '@/components/google-analytics';
@@ -99,10 +98,15 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className={`${ptSans.variable} ${playfair.variable}`}>
       <head>
-        <GoogleAnalytics />
+        {/* Hide the cookie banner before first paint for visitors who already chose */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "try{if(localStorage.getItem('cookiesAccepted')!==null)document.documentElement.classList.add('cc-done')}catch(e){}",
+          }}
+        />
       </head>
       <body className="font-body antialiased min-h-screen relative">
-        <WelcomeCurtain />
+        <GoogleAnalytics />
         <OrganizationSchema />
         <WebSiteSchema />
         <Providers>{children}</Providers>
