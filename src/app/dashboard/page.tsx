@@ -174,8 +174,8 @@ function ArtisanDashboard({ userId }: { userId: string }) {
 
   const statusConfig: Record<string, { icon: any; color: string; progress: number }> = {
     Processing: { icon: Clock, color: 'bg-yellow-500', progress: 15 },
-    Confirmed: { icon: CheckCircle, color: 'bg-blue-500', progress: 35 },
-    Shipped: { icon: Truck, color: 'bg-indigo-500', progress: 65 },
+    Confirmed: { icon: CheckCircle, color: 'bg-primary', progress: 35 },
+    Shipped: { icon: Truck, color: 'bg-neel', progress: 65 },
     Delivered: { icon: CheckCircle, color: 'bg-green-500', progress: 100 },
     Cancelled: { icon: XCircle, color: 'bg-red-500', progress: 0 },
   };
@@ -456,8 +456,8 @@ function BuyerDashboard({ userId }: { userId: string }) {
 
   const statusConfig: Record<string, { icon: any; color: string; progress: number }> = {
     Processing: { icon: Clock, color: 'bg-yellow-500', progress: 15 },
-    Confirmed: { icon: CheckCircle, color: 'bg-blue-500', progress: 35 },
-    Shipped: { icon: Truck, color: 'bg-indigo-500', progress: 65 },
+    Confirmed: { icon: CheckCircle, color: 'bg-primary', progress: 35 },
+    Shipped: { icon: Truck, color: 'bg-neel', progress: 65 },
     Delivered: { icon: CheckCircle, color: 'bg-green-500', progress: 100 },
     Cancelled: { icon: XCircle, color: 'bg-red-500', progress: 0 },
   };

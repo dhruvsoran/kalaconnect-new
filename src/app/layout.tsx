@@ -82,7 +82,11 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
-  themeColor: '#0a0a0a',
+  // Browser UI colour follows the site theme
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#FBF7F0' },
+    { media: '(prefers-color-scheme: dark)', color: '#14100D' },
+  ],
 };
 
 export default function RootLayout({

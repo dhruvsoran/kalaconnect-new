@@ -2,56 +2,74 @@
 @tailwind components;
 @tailwind utilities;
 
+/* KalaConnect palette — taken from Indian craft materials:
+   sindoor (terracotta red) for actions, neel (indigo dye) for links/info,
+   haldi (turmeric gold) for highlights, on handmade-paper ivory / ink.
+   All text pairs meet WCAG AA (4.5:1) in both modes. */
 @layer base {
   :root {
-    --background: 20 20% 98%;
-    --foreground: 20 5% 25%;
-    --card: 20 10% 96% / 0.8;
-    --card-foreground: 20 5% 25%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 20 5% 25%;
-    --primary: 210 80% 55%;
+    --background: 38 58% 96%;        /* ivory paper  #FBF7F0 */
+    --foreground: 19 24% 13%;        /* ink          #2A1F1A */
+    --card: 40 100% 99%;             /*              #FFFDF9 */
+    --card-foreground: 19 24% 13%;
+    --popover: 40 100% 99%;
+    --popover-foreground: 19 24% 13%;
+    --primary: 15 75% 40%;           /* sindoor      #B4411A */
     --primary-foreground: 0 0% 100%;
-    --secondary: 20 15% 90%;
-    --secondary-foreground: 20 5% 25%;
-    --muted: 20 15% 90%;
-    --muted-foreground: 20 5% 45%;
-    --accent: 210 80% 65%;
-    --accent-foreground: 20 5% 15%;
-    --destructive: 0 63% 50%;
+    --secondary: 37 45% 90%;         /* sand         #F1E8DA */
+    --secondary-foreground: 23 29% 18%;
+    --muted: 37 45% 90%;
+    --muted-foreground: 24 14% 37%;  /*              #6B5B50 */
+    --accent: 31 53% 90%;            /* hover tint   #F3E6D8 */
+    --accent-foreground: 19 24% 13%;
+    --destructive: 4 76% 40%;
     --destructive-foreground: 0 0% 100%;
-    --border: 20 10% 90%;
-    --input: 20 10% 90%;
-    --ring: 210 80% 55%;
+    --border: 36 37% 85%;
+    --input: 36 37% 85%;
+    --ring: 15 75% 40%;
     --radius: 0.75rem;
 
-    --chart-1: 210 70% 50%;
-    --chart-2: 20 70% 50%;
-    --chart-3: 150 70% 40%;
-    --chart-4: 45 70% 50%;
-    --chart-5: 300 70% 50%;
+    --neel: 231 48% 28%;             /* indigo       #26306B */
+    --haldi: 43 80% 46%;             /* turmeric     #D4A017 */
+    --gradient-end: 35 92% 33%;      /* deep turmeric #A16207 (4.6:1 on ivory) */
+
+    --chart-1: 15 75% 40%;
+    --chart-2: 231 48% 28%;
+    --chart-3: 43 80% 46%;
+    --chart-4: 106 33% 37%;
+    --chart-5: 342 44% 43%;
   }
 
   .dark {
-    --background: 224 71% 4%;
-    --foreground: 213 31% 91%;
-    --card: 224 71% 4% / 0.7;
-    --card-foreground: 213 31% 91%;
-    --popover: 224 71% 4%;
-    --popover-foreground: 213 31% 91%;
-    --primary: 210 40% 96%;
-    --primary-foreground: 222.2 47.4% 1.2%;
-    --secondary: 222.2 47.4% 11.2%;
-    --secondary-foreground: 210 40% 96%;
-    --muted: 223 47% 11%;
-    --muted-foreground: 215.4 16.3% 56.9%;
-    --accent: 216 34% 17%;
-    --accent-foreground: 210 40% 96%;
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 210 40% 96%;
-    --border: 216 34% 17%;
-    --input: 216 34% 17%;
-    --ring: 216 34% 17%;
+    --background: 26 21% 6%;         /* ink night    #14100D */
+    --foreground: 33 45% 91%;        /*              #F3EADF */
+    --card: 27 22% 10%;              /*              #1E1813 */
+    --card-foreground: 33 45% 91%;
+    --popover: 27 22% 10%;
+    --popover-foreground: 33 45% 91%;
+    --primary: 38 92% 50%;           /* saffron      #F59E0B */
+    --primary-foreground: 33 53% 7%;
+    --secondary: 28 22% 14%;
+    --secondary-foreground: 33 45% 91%;
+    --muted: 28 22% 14%;
+    --muted-foreground: 29 14% 60%;
+    --accent: 28 23% 15%;
+    --accent-foreground: 33 45% 91%;
+    --destructive: 6 63% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 29 22% 19%;
+    --input: 29 22% 19%;
+    --ring: 38 92% 50%;
+
+    --neel: 230 57% 72%;             /* light indigo for dark bg */
+    --haldi: 45 86% 62%;
+    --gradient-end: 45 86% 62%;
+
+    --chart-1: 38 92% 50%;
+    --chart-2: 230 57% 72%;
+    --chart-3: 45 86% 62%;
+    --chart-4: 106 33% 55%;
+    --chart-5: 342 50% 65%;
   }
 }
 
@@ -65,45 +83,25 @@
   }
 }
 
-@keyframes liquid-motion {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
 .liquid-background {
-  background: linear-gradient(
-    -45deg,
-    #ff3e3e,
-    #ffae00,
-    #2196f3,
-    #4caf50
-  );
-  background-size: 400% 400%;
-  background-position: 0% 50%;
-  opacity: 0.4;
-}
-
-/* Animating a full-screen gradient repaints the whole page every frame —
-   only do it on large screens where the GPU can afford it. */
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  .liquid-background {
-    animation: liquid-motion 12s ease infinite;
-  }
+  /* Calm "handmade paper" backdrop: two faint warm glows, no animation, so
+     the artwork carries the colour (replaces the animated rainbow gradient) */
+  background:
+    radial-gradient(ellipse at 10% 0%, hsl(var(--haldi) / 0.10), transparent 45%),
+    radial-gradient(ellipse at 95% 5%, hsl(var(--primary) / 0.07), transparent 50%),
+    hsl(var(--background));
 }
 
 .dark .liquid-background {
-  opacity: 0.2;
-  filter: saturate(1.8);
+  background:
+    radial-gradient(ellipse at 10% 0%, hsl(var(--haldi) / 0.06), transparent 45%),
+    radial-gradient(ellipse at 95% 5%, hsl(var(--primary) / 0.05), transparent 50%),
+    hsl(var(--background));
 }
 
 .liquid-overlay {
   pointer-events: none;
-  background: radial-gradient(circle at center, transparent 0%, rgba(255, 255, 255, 0.05) 100%);
-}
-
-.dark .liquid-overlay {
-  background: radial-gradient(circle at center, transparent 0%, rgba(0, 0, 0, 0.5) 100%);
+  background: transparent;
 }
 
 .animate-pop-in {
@@ -136,8 +134,8 @@
 }
 
 @keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 20px rgba(var(--primary), 0.3); }
-  50% { box-shadow: 0 0 40px rgba(var(--primary), 0.6); }
+  0%, 100% { box-shadow: 0 0 20px hsl(var(--primary) / 0.3); }
+  50% { box-shadow: 0 0 40px hsl(var(--primary) / 0.6); }
 }
 
 @keyframes shimmer {
@@ -210,7 +208,7 @@
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+  background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--gradient-end)));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -227,7 +225,7 @@
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+  background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--haldi)));
   z-index: -1;
   opacity: 0.3;
   transition: opacity 0.3s ease;
@@ -249,4 +247,13 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-rise { animation: none; }
+}
+
+/* Hero text always sits on a dark photo overlay, so it uses the bright
+   saffron → turmeric pair in both light and dark mode */
+.text-gradient-hero {
+  background: linear-gradient(135deg, #F59E0B, #F2C94C);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }

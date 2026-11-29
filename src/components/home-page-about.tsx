@@ -15,7 +15,7 @@ export function AboutMission() {
         <div className="grid md:grid-cols-2 gap-12 items-center">
           <FadeIn direction="left">
             <div className="relative">
-              <div className="absolute -inset-4 bg-gradient-to-r from-primary/20 to-accent/20 rounded-3xl blur-2xl" />
+              <div className="absolute -inset-4 bg-gradient-to-r from-primary/20 to-haldi/20 rounded-3xl blur-2xl" />
               <div className="relative grid grid-cols-2 gap-4">
                 <div className="space-y-4">
                   <div className="rounded-2xl overflow-hidden aspect-[3/4]">

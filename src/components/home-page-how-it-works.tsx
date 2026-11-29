@@ -13,7 +13,7 @@ const steps = [
     description: 'Browse through authentic Indian artworks from verified artisans. Each piece is handcrafted with love and cultural significance, representing traditions that have been passed down through generations.',
     detail: 'Our curated marketplace features original Madhubani paintings from Bihar, Warli art from Maharashtra, Tanjore paintings from Tamil Nadu, Pichwai from Rajasthan, and handwoven textiles from across India. Every listing includes detailed information about the art form, materials used, and the artist who created it.',
     icon: <Eye className="h-8 w-8" />,
-    color: 'from-blue-500 to-cyan-500',
+    color: 'from-neel to-primary',
   },
   {
     step: '02',
@@ -21,7 +21,7 @@ const steps = [
     description: 'Learn the artisan\'s story, understand the art form, and complete your secure purchase with confidence knowing your money goes directly to the maker.',
     detail: 'Unlike traditional marketplaces where middlemen take most of the profit, KalaConnect ensures that 80-90% of your payment reaches the artisan. We verify every artist on our platform, document their training and heritage, and provide complete provenance for every artwork sold. Your purchase directly supports a traditional craft family and helps preserve India\'s artistic heritage.',
     icon: <Heart className="h-8 w-8" />,
-    color: 'from-rose-500 to-pink-500',
+    color: 'from-primary to-haldi',
   },
   {
     step: '03',
@@ -29,7 +29,7 @@ const steps = [
     description: 'Track your order in real-time as it ships from the artisan\'s workshop to your doorstep. Rate and review your experience to help other buyers.',
     detail: 'Every artwork is carefully packed by the artist and shipped with tracking. We offer Cash on Delivery across India for your convenience and security. If your purchase does not meet expectations, our buyer protection policy ensures a fair resolution. After receiving your artwork, leave a review to help the artist build their reputation and guide future buyers.',
     icon: <Truck className="h-8 w-8" />,
-    color: 'from-emerald-500 to-teal-500',
+    color: 'from-haldi to-neel',
   },
 ];
 

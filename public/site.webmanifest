@@ -4,8 +4,8 @@
   "description": "Indian Art Marketplace - Handcrafted by Artisans",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fafaf9",
-  "theme_color": "#2563eb",
+  "background_color": "#FBF7F0",
+  "theme_color": "#B4411A",
   "icons": [
     {
       "src": "/favicon.svg",
