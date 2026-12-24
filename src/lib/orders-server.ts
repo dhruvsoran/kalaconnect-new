@@ -1,6 +1,8 @@
 import { ObjectId } from 'mongodb';
 import { getDb } from '@/lib/mongodb';
 import { artisanShare, canArtisanUpdateOrder, canTransition, isOrderStatus, type OrderStatus } from '@/lib/order-rules';
+import { issuePassportsForOrder, revokePassportsForOrder } from '@/lib/passport';
+import { syncCommissionFromOrder } from '@/lib/commissions-server';
 
 type Actor = { id: string; role: string; name?: string; email?: string };
 type Line = { productId: string; quantity: number };
@@ -127,6 +129,8 @@ export async function changeOrderStatus(params: {
     );
   }
 
+  await afterOrderStatusChange(updated, status as OrderStatus);
+
   try {
     await db.collection('systemLogs').insertOne({
       level: status === 'Cancelled' ? 'warn' : 'info',
@@ -139,4 +143,28 @@ export async function changeOrderStatus(params: {
   } catch { /* logging is best-effort */ }
 
   return { ok: true, order: { ...updated, _id: updated._id.toString() } };
+}
+
+/**
+ * Side effects of a status change. Each one is best-effort: a failure here
+ * must never undo or block the status change itself.
+ * - Confirmed/Shipped/Delivered: make sure every piece has a Kala Passport
+ * - Cancelled: revoke the passports, so a cancelled piece can't be passed off as sold
+ * - Commission orders: keep the commission in step with its order
+ */
+export async function afterOrderStatusChange(order: any, status: OrderStatus) {
+  try {
+    if (status === 'Confirmed' || status === 'Shipped' || status === 'Delivered') {
+      await issuePassportsForOrder(order);
+    } else if (status === 'Cancelled') {
+      await revokePassportsForOrder(order._id.toString(), 'Order cancelled');
+    }
+  } catch (e) {
+    console.error('[passport] could not update passports for order', order?.orderId, e);
+  }
+  try {
+    await syncCommissionFromOrder(order, status);
+  } catch (e) {
+    console.error('[commission] could not sync commission for order', order?.orderId, e);
+  }
 }

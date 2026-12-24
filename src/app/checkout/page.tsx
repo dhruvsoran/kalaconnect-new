@@ -12,7 +12,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
-import { Info } from "lucide-react";
+import { Info, Gift } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Product } from "@/lib/db";
 import { Separator } from "@/components/ui/separator";
@@ -31,6 +32,9 @@ export default function CheckoutPage() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(true);
   const [cart, setCart] = useState<Product[]>([]);
+  const [isGift, setIsGift] = useState(false);
+  const [giftTo, setGiftTo] = useState('');
+  const [giftMessage, setGiftMessage] = useState('');
 
   useEffect(() => {
     // The session lives in an httpOnly cookie; let the API decide (401 → login)
@@ -125,6 +129,7 @@ export default function CheckoutPage() {
                         rawTotals: { subtotal, total },
                         shipping: { name: values.name, address: values.address, city: values.city, pincode: values.pincode },
                         paymentMethod: values.paymentMethod,
+                        gift: isGift ? { isGift: true, recipientName: giftTo.trim(), message: giftMessage.trim(), hidePrices: true } : null,
                     }),
                 });
             const json = await res.json();
@@ -233,6 +238,29 @@ export default function CheckoutPage() {
                                     </section>
                                 </FadeIn>
                                 
+                                <section className="rounded-xl border p-4 space-y-3">
+                                    <label className="flex items-start gap-3 cursor-pointer">
+                                        <input type="checkbox" className="mt-1 h-4 w-4 accent-[hsl(var(--primary))]" checked={isGift} onChange={(e) => setIsGift(e.target.checked)} />
+                                        <span>
+                                            <span className="font-medium flex items-center gap-1.5"><Gift className="h-4 w-4 text-primary" /> This is a gift</span>
+                                            <span className="block text-sm text-muted-foreground">No prices in the parcel. Your message is printed on the Kala Passport card that comes with each piece.</span>
+                                        </span>
+                                    </label>
+                                    {isGift && (
+                                        <div className="grid gap-3 sm:pl-7">
+                                            <div className="grid gap-1.5">
+                                                <label htmlFor="gift-to" className="text-sm font-medium">Recipient&apos;s name <span className="text-muted-foreground font-normal">(optional)</span></label>
+                                                <Input id="gift-to" value={giftTo} maxLength={80} onChange={(e) => setGiftTo(e.target.value)} placeholder="e.g. Priya" />
+                                            </div>
+                                            <div className="grid gap-1.5">
+                                                <label htmlFor="gift-msg" className="text-sm font-medium">Gift message <span className="text-muted-foreground font-normal">(optional)</span></label>
+                                                <Textarea id="gift-msg" value={giftMessage} maxLength={300} rows={3} onChange={(e) => setGiftMessage(e.target.value)} placeholder="Happy Diwali! A little piece of Madhubani for your new home." />
+                                                <p className="text-xs text-muted-foreground text-right">{giftMessage.length}/300</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                </section>
+
                                  <FadeIn direction="right" delay={0.2}>
                                      <FormField
                                          control={form.control}

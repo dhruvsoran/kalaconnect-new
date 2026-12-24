@@ -20,6 +20,11 @@ export interface Product {
   images?: string[];
   category?: string;
   tags?: string[];
+  nameHi?: string;
+  descriptionHi?: string;
+  craft?: import('@/lib/craft').CraftDetails;
+  makingVideoUrl?: string;
+  processPhotos?: string[];
   createdAt: Date;
   updatedAt: Date;
 }

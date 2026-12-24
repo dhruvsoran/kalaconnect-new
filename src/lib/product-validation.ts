@@ -1,6 +1,7 @@
 import { sanitizeInput, sanitizeMultiline } from '@/lib/validation';
 import { validateImageInput } from '@/lib/product-images';
 import { normalizeCategory } from '@/lib/categories';
+import { cleanCraft, parseVideoUrl } from '@/lib/craft';
 
 export const PRODUCT_STATUSES = ['Active', 'Draft', 'Archived'];
 
@@ -46,6 +47,22 @@ export function buildProductFields(body: any, { partial }: { partial: boolean })
     if (!check.ok) return { ok: false, error: check.error };
     if (check.kind !== 'unchanged') fields.image = check.value;
     else if (!partial) return { ok: false, error: 'Please upload an image' };
+  }
+  // Hindi listing (optional) — shown with a हिंदी toggle on the product page
+  if (has('nameHi')) fields.nameHi = str(body.nameHi, 150);
+  if (has('descriptionHi')) {
+    fields.descriptionHi = typeof body.descriptionHi === 'string' ? sanitizeMultiline(body.descriptionHi, 5000) : '';
+  }
+  // "How it's made" details, used on the product page and the Kala Passport
+  if (has('craft')) fields.craft = cleanCraft(body.craft);
+  if (has('makingVideoUrl')) {
+    const raw = typeof body.makingVideoUrl === 'string' ? body.makingVideoUrl.trim() : '';
+    if (!raw) fields.makingVideoUrl = '';
+    else {
+      const video = parseVideoUrl(raw);
+      if (!video) return { ok: false, error: 'Making-of video must be a YouTube or Instagram link.' };
+      fields.makingVideoUrl = video.url;
+    }
   }
   if (has('images')) {
     if (!Array.isArray(body.images) || body.images.length > 8) return { ok: false, error: 'Too many images' };

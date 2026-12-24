@@ -4,7 +4,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ListOrdered, Package, Truck, CheckCircle, Clock, XCircle, Loader2, Eye, XCircleIcon } from 'lucide-react';
+import { ListOrdered, Package, Truck, CheckCircle, Clock, XCircle, Loader2, Eye, XCircleIcon, BadgeCheck, Gift } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUser } from '@/auth';
@@ -39,6 +40,7 @@ type Order = {
   trackingNumber?: string;
   shipping?: { name: string; address: string; city: string; pincode: string };
   statusHistory?: StatusHistory[];
+  gift?: { isGift: boolean; recipientName?: string; message?: string; hidePrices?: boolean } | null;
   createdAt: string;
 };
 
@@ -155,6 +157,11 @@ export default function OrdersPage() {
                   <Badge variant={order.status === 'Delivered' ? 'default' : order.status === 'Cancelled' ? 'destructive' : 'secondary'}>
                     {order.status}
                   </Badge>
+                  {['Confirmed', 'Shipped', 'Delivered'].includes(order.status) && (
+                    <Button asChild variant="outline" size="sm" title="Kala Passport: authenticity card for each piece">
+                      <Link href={`/orders/${order.id}/passport`}><BadgeCheck className="h-4 w-4 mr-1" /> Passport</Link>
+                    </Button>
+                  )}
                   <Button variant="outline" size="sm" onClick={() => setSelectedOrder(order)}>
                     <Eye className="h-4 w-4 mr-1" /> Track
                   </Button>
@@ -187,6 +194,16 @@ export default function OrdersPage() {
                     <span className="sm:text-right">Delivered</span>
                   </div>
                 </div>
+                {order.gift?.isGift && (
+                  <div className="flex gap-2 rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm">
+                    <Gift className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-medium">Gift order{order.gift.recipientName ? ` for ${order.gift.recipientName}` : ''}</p>
+                      {order.gift.message && <p className="text-muted-foreground whitespace-pre-line">“{order.gift.message}”</p>}
+                      {isArtisan && <p className="text-xs text-muted-foreground mt-1">Please don&apos;t put a price or bill inside the parcel. The gift message is printed on the Kala Passport card.</p>}
+                    </div>
+                  </div>
+                )}
                 {order.trackingNumber && (
                   <p className="text-sm text-muted-foreground">Tracking: <span className="font-mono font-medium text-foreground">{order.trackingNumber}</span></p>
                 )}

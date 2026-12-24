@@ -42,6 +42,11 @@ async function createIndexes(db: Db) {
     db.collection('systemLogs').createIndex({ createdAt: -1 }),
     db.collection('verificationTokens').createIndex({ token: 1 }),
     db.collection('passwordResets').createIndex({ token: 1 }),
+    db.collection('commissions').createIndex({ buyerId: 1, updatedAt: -1 }),
+    db.collection('commissions').createIndex({ artisanId: 1, updatedAt: -1 }),
+    db.collection('media').createIndex({ productId: 1 }),
+    db.collection('media').createIndex({ commissionId: 1 }),
+    db.collection('giftingEnquiries').createIndex({ createdAt: -1 }),
   ];
   const results = await Promise.allSettled(tasks);
   for (const r of results) {
