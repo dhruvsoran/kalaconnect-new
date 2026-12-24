@@ -89,7 +89,35 @@ const KNOWLEDGE_BASE = [
     category: 'general',
     content: `Dashboard → Profile: Update name, bio, location, bank details for payouts, profile photo. Artisans: add artistic heritage, training, lineage, techniques, story. Buyers: saved addresses, order history, wishlist. Change password, email preferences. Delete account option (removes all data). Two-factor authentication not yet available.`,
     tags: ['profile', 'account', 'bank', 'bio', 'password', 'addresses', 'heritage']
-  }
+  },
+  {
+    id: 'kala-passport',
+    title: 'Kala Passport (authenticity certificate)',
+    category: 'general',
+    content: `Every piece sold on कलाConnect gets a Kala Passport: a card with a QR code and a code like KC-7Q2M-X9TB-4HRA. It is issued automatically when the artisan confirms the order. Artisans print the cards from Dashboard → Orders → Passport and put one in each parcel. Anyone can scan the QR or enter the code at kalaconnect.me/verify to see the artisan, art form, technique, materials, where it was made, making-of photos and video. It never shows the buyer's name, address or price. Passports are signed, so a tampered one shows a warning; if the order is cancelled the passport is revoked. To make passports rich, fill "How it's made" on the product form: making-of photos (up to 3) and a YouTube or Instagram video link.`,
+    tags: ['passport', 'authenticity', 'qr', 'verify', 'certificate', 'genuine', 'card', 'making-of', 'video']
+  },
+  {
+    id: 'voice-listing',
+    title: 'List a product by voice (Hindi or any language)',
+    category: 'artisan',
+    content: `On Dashboard → My Products → Add Painting, use "बोलकर लिस्टिंग बनाइए / List by voice". Upload the product photo first, then press Start recording and speak for up to 1 minute in Hindi, English or your own language: what the piece is, how you made it, materials, size and price. You can also upload a WhatsApp voice note. Press "Fill the form" and the AI fills the name, description (in English and Hindi), category and craft details. Always check every field before pressing Save — nothing is saved automatically. Limit: a few recordings every 10 minutes.`,
+    tags: ['voice', 'hindi', 'recording', 'listing', 'audio', 'whatsapp', 'product', 'upload', 'ai']
+  },
+  {
+    id: 'custom-commissions',
+    title: 'Custom orders (commissions)',
+    category: 'general',
+    content: `Buyers can ask an artisan for a piece made just for them using "Request a custom piece" on any product page. Flow: 1) Buyer sends the request (details, size, occasion, budget, date, up to 2 reference photos). 2) The artisan replies from Dashboard → Custom Requests with a price and number of days, or declines. 3) The buyer accepts the quote with a shipping address; this creates a normal Cash on Delivery order. 4) Artisan and buyer can message and share progress photos. 5) The artisan marks it Ready, then ships and updates the order like any other. Both get email updates. A buyer can cancel before accepting; after that, the order can be cancelled only before it ships.`,
+    tags: ['commission', 'custom', 'made to order', 'quote', 'request', 'personalised', 'bespoke']
+  },
+  {
+    id: 'gifting',
+    title: 'Gift orders and bulk gifting',
+    category: 'buyer',
+    content: `At checkout, tick "This is a gift" to add the recipient's name and a message (up to 300 characters). The message is printed on the Kala Passport card in the parcel and artisans are asked not to put a price or bill inside. For 10 or more gifts (Diwali, weddings, corporate), use the enquiry form at kalaconnect.me/gifting; the team replies with artisans, samples and a quote.`,
+    tags: ['gift', 'gifting', 'corporate', 'wedding', 'diwali', 'bulk', 'message']
+  },
 ];
 
 export function retrieveContext(query: string, topK = 4): string {

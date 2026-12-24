@@ -30,6 +30,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { GiftingEnquiries } from '@/components/admin/gifting-enquiries';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
@@ -293,12 +294,13 @@ export default function AdminDashboard() {
       </div>
 
       <Tabs defaultValue="products" className="w-full">
-        <TabsList className="grid h-auto w-full grid-cols-3 gap-1 sm:grid-cols-6 max-w-xl">
+        <TabsList className="grid h-auto w-full grid-cols-4 gap-1 sm:grid-cols-7 max-w-2xl">
           <TabsTrigger value="products">Products</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="users">Buyers</TabsTrigger>
           <TabsTrigger value="artisans">Artisans</TabsTrigger>
           <TabsTrigger value="messages">Messages</TabsTrigger>
+          <TabsTrigger value="gifting">Gifting</TabsTrigger>
           <TabsTrigger value="logs">Logs</TabsTrigger>
         </TabsList>
 
@@ -575,6 +577,10 @@ export default function AdminDashboard() {
         </TabsContent>
 
         {/* Logs Tab */}
+        <TabsContent value="gifting" className="mt-6">
+          <GiftingEnquiries />
+        </TabsContent>
+
         <TabsContent value="logs" className="mt-6">
           <Card>
             <CardHeader>

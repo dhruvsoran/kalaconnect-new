@@ -30,10 +30,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
           "relative z-10 flex flex-col min-h-screen",
           !isDashboardPage && "bg-transparent"
         )}>
-          {!isDashboardPage && <SiteHeader />}
+          {!isDashboardPage && <div className="print:hidden contents"><SiteHeader /></div>}
           <main className="flex-grow">{children}</main>
-          {!isDashboardPage && <SiteFooter />}
-          <CookieConsent />
+          {!isDashboardPage && <div className="print:hidden"><SiteFooter /></div>}
+          <div className="print:hidden"><CookieConsent /></div>
         </div>
         <Toaster />
       </ThemeProvider>

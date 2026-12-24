@@ -10,6 +10,12 @@ import { ProductSchema } from '@/components/seo/ProductSchema';
 import { BreadcrumbSchema } from '@/components/seo/BreadcrumbSchema';
 import { ProductDetailClient } from './ProductDetailClient';
 import { withImageUrls } from '@/lib/product-images';
+import { BadgeCheck, MapPin, Palette, Ruler, Hammer, Layers, PlayCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ProductStory } from '@/components/product-story';
+import { CommissionRequestDialog } from '@/components/commissions/commission-request-dialog';
+import { cleanCraft, hasCraftDetails, parseVideoUrl, videoEmbedUrl, type CraftDetails } from '@/lib/craft';
+import { mediaIdFromUrl } from '@/lib/media-core';
 
 const SITE_URL = 'https://www.kalaconnect.me';
 const absolute = (src: string) => (src && src.startsWith('/') ? `${SITE_URL}${src}` : src);
@@ -27,6 +33,11 @@ interface ProductDoc {
   artisanName: string;
   status: string;
   stock?: number;
+  nameHi?: string;
+  descriptionHi?: string;
+  craft?: Partial<CraftDetails>;
+  makingVideoUrl?: string;
+  processPhotos?: string[];
   createdAt: Date;
 }
 
@@ -75,6 +86,19 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   }
 
   const allImages = [product.image, ...(product.images || [])].filter(Boolean);
+  const craft = cleanCraft(product.craft || {});
+  const video = parseVideoUrl(product.makingVideoUrl);
+  const embed = videoEmbedUrl(video);
+  // Only our own media URLs are rendered
+  const processPhotos = (product.processPhotos || []).filter((u) => !!mediaIdFromUrl(u)).slice(0, 3);
+  const craftRows = [
+    { icon: Palette, label: 'Art form', value: craft.heritage },
+    { icon: Hammer, label: 'Technique', value: craft.technique },
+    { icon: Layers, label: 'Materials', value: craft.materials },
+    { icon: Ruler, label: 'Size', value: craft.dimensions },
+    { icon: MapPin, label: 'Made in', value: craft.origin },
+  ].filter((r) => r.value);
+  const showMaking = hasCraftDetails(craft) || processPhotos.length > 0 || !!video;
 
   return (
     <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-6xl">
@@ -147,10 +171,16 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             </p>
           )}
 
-          <div>
-            <h2 className="text-lg font-semibold mb-2">About This Artwork</h2>
-            <p className="text-muted-foreground leading-relaxed whitespace-pre-line">{product.description}</p>
+          <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-3">
+            <BadgeCheck className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+            <p className="text-sm">
+              <span className="font-semibold">Comes with a Kala Passport</span>
+              <span className="text-muted-foreground"> — a card with a QR code that proves this piece is handmade by {product.artisanName}. </span>
+              <Link href="/verify" className="text-primary hover:underline">How it works</Link>
+            </p>
           </div>
+
+          <ProductStory description={product.description} descriptionHi={product.descriptionHi} nameHi={product.nameHi} />
 
           {product.tags && product.tags.length > 0 && (
             <div>
@@ -184,8 +214,56 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           </Card>
 
           <ProductDetailClient product={product} />
+          <CommissionRequestDialog productId={product._id} productName={product.name} artisanId={product.artisanId} artisanName={product.artisanName} />
         </div>
       </div>
+
+      {showMaking && (
+        <section className="mt-14" aria-labelledby="how-made">
+          <h2 id="how-made" className="text-2xl font-headline font-bold mb-6">How it&apos;s made</h2>
+          <div className="grid gap-8 lg:grid-cols-2">
+            <div className="space-y-4">
+              {craftRows.length > 0 && (
+                <dl className="glass-card rounded-2xl p-5 space-y-3">
+                  {craftRows.map(({ icon: Icon, label, value }) => (
+                    <div key={label} className="flex gap-3 text-sm">
+                      <Icon className="h-4 w-4 mt-0.5 text-primary shrink-0" aria-hidden />
+                      <div><dt className="font-medium">{label}</dt><dd className="text-muted-foreground">{value}</dd></div>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {processPhotos.length > 0 && (
+                <div className="grid grid-cols-3 gap-3">
+                  {processPhotos.map((src, i) => (
+                    <div key={src} className="relative aspect-square rounded-lg overflow-hidden border">
+                      <Image src={src} alt={`${product.artisanName} making ${product.name}, step ${i + 1}`} fill className="object-cover" sizes="(max-width: 1024px) 33vw, 200px" />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            {embed ? (
+              <div className="relative aspect-video rounded-2xl overflow-hidden border self-start">
+                <iframe
+                  src={embed}
+                  title={`Making of ${product.name}`}
+                  className="absolute inset-0 h-full w-full"
+                  loading="lazy"
+                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  sandbox="allow-scripts allow-same-origin allow-presentation"
+                  allowFullScreen
+                />
+              </div>
+            ) : video ? (
+              <Button asChild variant="outline" className="self-start">
+                <a href={video.url} target="_blank" rel="noopener noreferrer nofollow"><PlayCircle className="h-4 w-4 mr-2" /> Watch the making-of video</a>
+              </Button>
+            ) : null}
+          </div>
+        </section>
+      )}
     </main>
   );
 }

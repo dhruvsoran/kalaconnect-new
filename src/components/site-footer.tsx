@@ -17,6 +17,8 @@ export function SiteFooter() {
                         <h4 className="font-semibold mb-3 text-sm">Marketplace</h4>
                         <ul className="space-y-2 text-sm text-muted-foreground">
                             <li><Link href="/explore" className="hover:text-foreground transition-colors">Explore Art</Link></li>
+                            <li><Link href="/gifting" className="hover:text-foreground transition-colors">Corporate &amp; Wedding Gifting</Link></li>
+                            <li><Link href="/verify" className="hover:text-foreground transition-colors">Verify a Piece</Link></li>
                             <li><Link href="/blog" className="hover:text-foreground transition-colors">Art &amp; Culture Blog</Link></li>
                             <li><Link href="/register?role=artisan" className="hover:text-foreground transition-colors">Sell on कलाConnect</Link></li>
                         </ul>

@@ -5,7 +5,7 @@ import { useState, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Upload, Loader2, Sparkles, Save, Mic, Waves, Info } from "lucide-react";
+import { Upload, Loader2, Sparkles, Save, Info, BadgeCheck, X, Languages } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from 'next/navigation';
 
@@ -21,6 +21,8 @@ import { cn } from "@/lib/utils";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useUser } from "@/auth";
 import { PRODUCT_CATEGORIES, normalizeCategory } from "@/lib/categories";
+import { parseVideoUrl, type CraftDetails } from "@/lib/craft";
+import { VoiceListing, type VoiceListingResult } from "@/components/voice-listing";
 
 const formSchema = z.object({
   productName: z.string().min(3, "Product name must be at least 3 characters."),
@@ -50,14 +52,25 @@ interface ProductDescriptionFormProps {
     category?: string;
     artisanId: string;
     artisanName: string;
+    nameHi?: string;
+    descriptionHi?: string;
+    craft?: Partial<CraftDetails>;
+    makingVideoUrl?: string;
+    processPhotos?: string[];
   } | null;
 }
+
+const MAX_PROCESS_PHOTOS = 3;
 
 export function ProductDescriptionForm({ product }: ProductDescriptionFormProps) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [generatedDescription, setGeneratedDescription] = useState(product?.description || "");
   const [imagePreview, setImagePreview] = useState<string | null>(product?.image || null);
+  const [nameHi, setNameHi] = useState(product?.nameHi || "");
+  const [descriptionHi, setDescriptionHi] = useState(product?.descriptionHi || "");
+  const [videoUrl, setVideoUrl] = useState(product?.makingVideoUrl || "");
+  const [processPhotos, setProcessPhotos] = useState<string[]>(product?.processPhotos || []);
   const { toast } = useToast();
   const router = useRouter();
   const { user } = useUser();
@@ -68,11 +81,11 @@ export function ProductDescriptionForm({ product }: ProductDescriptionFormProps)
     resolver: zodResolver(formSchema),
     defaultValues: {
       productName: product?.name || "",
-      artisanCulture: "",
-      craftTechniques: "",
-      productMaterials: "",
-      productDimensions: "",
-      productRegion: "",
+      artisanCulture: product?.craft?.heritage || "",
+      craftTechniques: product?.craft?.technique || "",
+      productMaterials: product?.craft?.materials || "",
+      productDimensions: product?.craft?.dimensions || "",
+      productRegion: product?.craft?.origin || "",
       price: product?.price || 0,
       // Most handmade pieces are one-of-a-kind; 0 means sold out
       stock: typeof product?.stock === 'number' ? product.stock : 1,
@@ -86,8 +99,41 @@ export function ProductDescriptionForm({ product }: ProductDescriptionFormProps)
     if (product) {
       setGeneratedDescription(product.description);
       setImagePreview(product.image);
+      setNameHi(product.nameHi || "");
+      setDescriptionHi(product.descriptionHi || "");
+      setVideoUrl(product.makingVideoUrl || "");
+      setProcessPhotos(product.processPhotos || []);
     }
   }, [product]);
+
+  // Voice listing: pre-fill everything the artisan said; they review before saving
+  const applyVoiceListing = (r: VoiceListingResult) => {
+    const opts = { shouldValidate: true, shouldDirty: true } as const;
+    if (r.nameEn) form.setValue("productName", r.nameEn, opts);
+    if (r.craft.heritage) form.setValue("artisanCulture", r.craft.heritage, opts);
+    if (r.craft.technique) form.setValue("craftTechniques", r.craft.technique, opts);
+    if (r.craft.materials) form.setValue("productMaterials", r.craft.materials, opts);
+    if (r.craft.dimensions) form.setValue("productDimensions", r.craft.dimensions, opts);
+    if (r.craft.origin) form.setValue("productRegion", r.craft.origin, opts);
+    if (r.price > 0) form.setValue("price", r.price, opts);
+    form.setValue("category", normalizeCategory(r.category), opts);
+    if (r.descriptionEn) setGeneratedDescription(r.descriptionEn);
+    if (r.nameHi) setNameHi(r.nameHi);
+    if (r.descriptionHi) setDescriptionHi(r.descriptionHi);
+  };
+
+  const handleProcessPhoto = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    event.target.value = "";
+    const room = MAX_PROCESS_PHOTOS - processPhotos.length;
+    if (room <= 0) return;
+    try {
+      const compressed = await Promise.all(files.slice(0, room).map((f) => compressImage(f, { maxSize: 1000, quality: 0.78 })));
+      setProcessPhotos((prev) => [...prev, ...compressed].slice(0, MAX_PROCESS_PHOTOS));
+    } catch (e: any) {
+      toast({ variant: "destructive", title: "Image Error", description: e?.message || "Could not read that image." });
+    }
+  };
 
   const handleImageChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -179,6 +225,16 @@ export function ProductDescriptionForm({ product }: ProductDescriptionFormProps)
       return;
     }
 
+    const video = videoUrl.trim();
+    if (video && !parseVideoUrl(video)) {
+      toast({
+        variant: "destructive",
+        title: "Video link not supported",
+        description: "Paste a YouTube or Instagram link to your making-of video, or leave it empty.",
+      });
+      return;
+    }
+
     setIsSaving(true);
 
     try {
@@ -200,6 +256,18 @@ export function ProductDescriptionForm({ product }: ProductDescriptionFormProps)
         artisanName: profile?.name || user?.name || 'Unknown Artisan',
         // Category must be one of the Explore filters, otherwise buyers can't find it
         category: data.category,
+        nameHi: nameHi.trim(),
+        descriptionHi: descriptionHi.trim(),
+        // Saved as "How it's made" and copied onto every Kala Passport
+        craft: {
+          heritage: data.artisanCulture,
+          technique: data.craftTechniques,
+          materials: data.productMaterials,
+          dimensions: data.productDimensions,
+          origin: data.productRegion,
+        },
+        makingVideoUrl: video,
+        processPhotos,
         ...(() => {
           const tags = [data.craftTechniques, data.productRegion, data.productMaterials].map((t) => t.trim()).filter(Boolean);
           // When editing without re-entering details, keep the existing tags
@@ -234,6 +302,7 @@ export function ProductDescriptionForm({ product }: ProductDescriptionFormProps)
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onGenerate)} className="grid gap-4 md:grid-cols-2 lg:gap-8">
+        <VoiceListing image={imagePreview} onResult={applyVoiceListing} />
         <div className="grid auto-rows-max items-start gap-4 lg:gap-8">
           <Card>
             <CardHeader>
@@ -369,7 +438,7 @@ export function ProductDescriptionForm({ product }: ProductDescriptionFormProps)
                         />
                       </label>
                       <div className="flex items-center gap-2">
-                        <Input id="product-image-upload" type="file" className="sr-only" onChange={handleImageChange} accept="image/*" />
+                        <input id="product-image-upload" type="file" className="sr-only" onChange={handleImageChange} accept="image/*" />
                         <Button type="button" variant="outline" size="sm" onClick={() => document.getElementById('product-image-upload')?.click()}>
                           <Upload className="h-4 w-4 mr-2" />
                           Upload Image
@@ -395,6 +464,58 @@ export function ProductDescriptionForm({ product }: ProductDescriptionFormProps)
                 rows={10}
                 className="min-h-[200px]"
               />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><Languages className="h-5 w-5 text-primary" /> हिंदी में (Hindi listing)</CardTitle>
+              <CardDescription>Optional. Buyers can switch the product page to Hindi. Filled automatically when you list by voice.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-3">
+              <div className="grid gap-1.5">
+                <label htmlFor="name-hi" className="text-sm font-medium">उत्पाद का नाम</label>
+                <Input id="name-hi" lang="hi" value={nameHi} maxLength={150} onChange={(e) => setNameHi(e.target.value)} placeholder="जैसे: हाथ से बनी मधुबनी पेंटिंग" />
+              </div>
+              <div className="grid gap-1.5">
+                <label htmlFor="desc-hi" className="text-sm font-medium">विवरण</label>
+                <Textarea id="desc-hi" lang="hi" value={descriptionHi} maxLength={5000} rows={6} onChange={(e) => setDescriptionHi(e.target.value)} placeholder="इस कलाकृति के बारे में लिखें…" />
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><BadgeCheck className="h-5 w-5 text-primary" /> How it&apos;s made (Kala Passport)</CardTitle>
+              <CardDescription>
+                Every piece you sell gets a Kala Passport card with a QR code. Buyers scan it to see these photos and your video — proof that it&apos;s really handmade by you.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-4">
+              <div className="grid gap-2">
+                <p className="text-sm font-medium">Making-of photos <span className="text-muted-foreground font-normal">(up to {MAX_PROCESS_PHOTOS})</span></p>
+                <div className="grid grid-cols-3 gap-2">
+                  {processPhotos.map((src, i) => (
+                    <div key={src.slice(-32) + i} className="relative aspect-square rounded-md overflow-hidden border">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={src} alt={`Making-of step ${i + 1}`} className="h-full w-full object-cover" />
+                      <button type="button" onClick={() => setProcessPhotos((p) => p.filter((_, j) => j !== i))} className="absolute top-1 right-1 rounded-full bg-background/90 p-1 shadow" aria-label={`Remove photo ${i + 1}`}>
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                  {processPhotos.length < MAX_PROCESS_PHOTOS && (
+                    <label className="aspect-square rounded-md border-2 border-dashed flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground cursor-pointer hover:bg-muted">
+                      <Upload className="h-4 w-4" /> Add photo
+                      <input type="file" accept="image/*" multiple className="sr-only" onChange={handleProcessPhoto} />
+                    </label>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">Show your hands at work: sketching, painting, weaving, firing…</p>
+              </div>
+              <div className="grid gap-1.5">
+                <label htmlFor="making-video" className="text-sm font-medium">Making-of video link <span className="text-muted-foreground font-normal">(optional)</span></label>
+                <Input id="making-video" type="url" inputMode="url" value={videoUrl} maxLength={300} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://youtube.com/shorts/… or https://instagram.com/reel/…" />
+                {videoUrl.trim() && !parseVideoUrl(videoUrl) && <p className="text-xs text-destructive">Only YouTube and Instagram links are supported.</p>}
+              </div>
             </CardContent>
           </Card>
           <div className="flex items-center justify-end gap-2">

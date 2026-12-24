@@ -25,6 +25,8 @@ import { buildProductFields } from "@/lib/product-validation";
 import { IMAGE_ROUTE_PREFIX, isDataUri } from "@/lib/product-images";
 import { changeOrderStatus } from "@/lib/orders-server";
 import { notifyUrlUpdate, notifyUrlRemoval } from "@/lib/indexnow";
+import { syncProcessPhotos } from "@/lib/media";
+import type { CraftDetails } from "@/lib/craft";
 
 type GenerateProductDescriptionActionInput = {
   productImageUri: string;
@@ -169,6 +171,11 @@ export async function saveProductAction(productData: {
     status: Product['status'];
     artisanId: string;
     artisanName: string;
+    nameHi?: string;
+    descriptionHi?: string;
+    craft?: CraftDetails;
+    makingVideoUrl?: string;
+    processPhotos?: string[];
     isEditing: boolean;
     productId?: string;
     authToken?: string;
@@ -197,6 +204,11 @@ export async function saveProductAction(productData: {
             }
             const partial = buildProductFields(productData, { partial: true });
             if (!partial.ok) return { error: partial.error };
+            if (productData.processPhotos !== undefined) {
+                const photos = await syncProcessPhotos({ productId, ownerId: existingProduct.artisanId, photos: productData.processPhotos });
+                if (!photos.ok) return { error: photos.error };
+                partial.fields.processPhotos = photos.urls;
+            }
             await updateProduct(productId, partial.fields as Partial<Product>);
             await notifyUrlUpdate([`https://www.kalaconnect.me/product/${productId}`]);
         } else {
@@ -214,6 +226,14 @@ export async function saveProductAction(productData: {
                 : user.name,
             } as Omit<Product, '_id' | 'createdAt' | 'updatedAt'>;
             const savedProduct = await addProduct(productToAdd);
+            if (Array.isArray(productData.processPhotos) && productData.processPhotos.length > 0 && savedProduct._id) {
+                const photos = await syncProcessPhotos({ productId: String(savedProduct._id), ownerId: ownerId, photos: productData.processPhotos });
+                if (!photos.ok) {
+                    // Keep the product, tell the artisan which part failed
+                    return { error: `Product saved, but the making-of photos were not: ${photos.error}` };
+                }
+                await updateProduct(String(savedProduct._id), { processPhotos: photos.urls });
+            }
             await notifyUrlUpdate([`https://www.kalaconnect.me/product/${savedProduct._id}`]);
         }
 

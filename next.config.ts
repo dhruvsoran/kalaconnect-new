@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
 
   experimental: {
     serverActions: {
-      bodySizeLimit: '3mb', // product images are compressed in the browser (≤1.5 MB)
+      bodySizeLimit: '4mb', // product image + up to 3 making-of photos, all compressed in the browser
       // Only our own domains may invoke server actions cross-origin. Dev
       // tunnels (Codespaces etc.) are allowed outside production only.
       allowedOrigins: [
@@ -88,7 +88,7 @@ const nextConfig: NextConfig = {
         { key: 'X-Frame-Options', value: 'DENY' },
         { key: 'X-XSS-Protection', value: '1; mode=block' },
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=()' },
         { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
         {
           key: 'Content-Security-Policy',
@@ -102,7 +102,8 @@ const nextConfig: NextConfig = {
             "base-uri 'self'",
             "form-action 'self' https://accounts.google.com",
             "object-src 'none'",
-            "frame-src 'self' https://pagead2.googlesyndication.com https://tpc.googlesyndication.com",
+            "media-src 'self' blob:",
+            "frame-src 'self' https://pagead2.googlesyndication.com https://tpc.googlesyndication.com https://www.youtube-nocookie.com",
             "frame-ancestors 'none'",
           ].join('; '),
         },

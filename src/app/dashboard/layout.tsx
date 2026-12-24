@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { LayoutDashboard, Package, ShoppingCart, CreditCard, BarChart3, MessageSquare, Megaphone, Settings, Menu, X, User, ArrowLeftRight } from 'lucide-react';
+import { LayoutDashboard, Package, ShoppingCart, CreditCard, BarChart3, MessageSquare, Megaphone, Settings, Menu, X, User, ArrowLeftRight, Brush } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useUser } from '@/auth';
 import { useToast } from '@/hooks/use-toast';
@@ -51,6 +51,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const buyerLinks = [
     { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
     { href: '/dashboard/orders', label: 'My Orders', icon: CreditCard },
+    { href: '/dashboard/commissions', label: 'Custom Orders', icon: Brush },
     { href: '/dashboard/profile', label: 'Profile', icon: User },
   ];
 
@@ -58,6 +59,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
     { href: '/dashboard/products', label: 'My Products', icon: Package },
     { href: '/dashboard/orders', label: 'Orders', icon: CreditCard },
+    { href: '/dashboard/commissions', label: 'Custom Requests', icon: Brush },
     { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },
     { href: '/dashboard/chatbot', label: 'AI Assistant', icon: MessageSquare },
     { href: '/dashboard/marketing', label: 'Marketing', icon: Megaphone },
@@ -68,6 +70,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
     { href: '/admin', label: 'Admin Panel', icon: Settings },
     { href: '/dashboard/orders', label: 'Orders', icon: CreditCard },
+    { href: '/dashboard/commissions', label: 'Commissions', icon: Brush },
     { href: '/dashboard/profile', label: 'Profile', icon: User },
   ];
 

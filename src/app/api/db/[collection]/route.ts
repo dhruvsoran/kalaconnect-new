@@ -243,6 +243,17 @@ async function handlePostOrders(col: any, requester: any, body: any) {
     return NextResponse.json({ error: 'Please provide a complete shipping address' }, { status: 400 });
   }
 
+  // Optional gift: a note printed on the Kala Passport card in the parcel
+  let gift: { isGift: true; recipientName: string; message: string; hidePrices: boolean } | null = null;
+  if (body?.gift && body.gift.isGift === true) {
+    gift = {
+      isGift: true,
+      recipientName: str(body.gift.recipientName, 80),
+      message: typeof body.gift.message === 'string' ? sanitizeMultiline(body.gift.message, 300) : '',
+      hidePrices: body.gift.hidePrices !== false,
+    };
+  }
+
   // Take stock atomically; handmade pieces are often one-of-a-kind
   const lines = mergeLines(items.map((it) => ({ productId: it.productId, quantity: it.quantity })));
   const reserved = await reserveStock(lines);
@@ -265,6 +276,7 @@ async function handlePostOrders(col: any, requester: any, body: any) {
     total: subtotal,
     shipping,
     paymentMethod: 'cod',
+    gift,
     buyerId: idOf(requester),
     buyerName: requester.name || shipping.name || 'Unknown',
     buyerEmail: requester.email || '',

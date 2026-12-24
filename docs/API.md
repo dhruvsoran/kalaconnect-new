@@ -252,3 +252,29 @@ IndexNow key feed (Bing/SEO) — returns the key text; sitemap/robots via app ro
 | `src/app/login/page.tsx`, `register/page.tsx` | forms, CSRF header, redirect targets |
 | `src/app/dashboard/layout.tsx` | role-based sidebar + role switch |
 | `src/middleware.ts` | CORS/CSRF cookie/security headers |
+
+## 10. Kala Passport, voice listing, commissions, gifting (Dec 2026)
+
+| Endpoint / page | Who | What it does |
+|---|---|---|
+| `GET /verify`, `GET /verify/[code]` | public | Verify a Kala Passport. Shows artisan, craft, making-of photos/video. Never shows buyer, address or price. Rate-limited (60 lookups / 10 min / IP), `noindex`. |
+| `GET /orders/[id]/passport` | buyer of the order, its artisans (own pieces only), admin | Printable passport cards with QR codes. Issues missing passports for already-confirmed orders. |
+| `GET /api/images/media/[id]` | public for making-of photos; buyer + artisan + admin for commission photos | Serves extra images (bytes checked on upload; `nosniff`, sandbox CSP). |
+| `POST /api/ai/voice-listing` | artisan, admin | `{ audio: dataURI (≤3 MB), image?: dataURI }` → draft listing in English + Hindi. 6 calls / 10 min and 30 / day per artisan. Nothing is saved. |
+| `GET /api/commissions` | logged in | Buyer: own requests. Artisan: requests to them. Admin: all. |
+| `POST /api/commissions` | buyer role | `{ productId, title, brief, size?, occasion?, budget?, neededBy?, referencePhotos?[≤2] }`. 5 / day per buyer, ≤3 open per artisan. |
+| `GET /api/commissions/[id]` | participants, admin | 404 for anyone else. |
+| `PATCH /api/commissions/[id]` | participants, admin | `{ action: quote\|decline\|accept\|cancel\|ready\|message, ... }`. Rules in `src/lib/commission-rules.ts`. `accept` needs the current `quoteVersion` and a shipping address, and creates a COD order. |
+| `POST /api/gifting` | public | Bulk gifting enquiry. Honeypot + timing check, 3 / hour / IP, 3 / day / email. Only the team is emailed (no auto-reply). |
+| `GET /api/gifting`, `PATCH /api/gifting/[id]` | admin | List enquiries, set status / notes. |
+
+Order side effects (`afterOrderStatusChange` in `src/lib/orders-server.ts`): Confirmed/Shipped/Delivered → passports issued (idempotent, one per piece); Cancelled → passports revoked; commission orders keep the commission in step (Delivered → Completed, Cancelled → Cancelled).
+
+New optional environment variables:
+
+| Variable | Purpose |
+|---|---|
+| `PASSPORT_SECRET` | HMAC key for passport signatures (≥32 chars). If unset, a key is derived from `JWT_SECRET`. Don't change it after passports are issued, or old passports will show a signature warning. |
+| `TEAM_NOTIFY_EMAIL` | Where gifting enquiry alerts go (defaults to the sender address). |
+
+Tests: `npm test` (unit tests for the rules + integration tests against an in-memory database).
